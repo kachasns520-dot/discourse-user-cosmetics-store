@@ -79,11 +79,11 @@ export default class CosmeticsStorePaymentRefundModal extends Component {
     <DModal
       class="cstore-refund-modal --large"
       @closeModal={{@closeModal}}
-      @title={{i18n "discourse_cosmetics_store.admin.refund.title"}}
-      @subtitle={{this.subtitle}}
       @dismissable={{if this.busy false true}}
-      @submitOnEnter={{false}}
       @inline={{@inline}}
+      @submitOnEnter={{false}}
+      @subtitle={{this.subtitle}}
+      @title={{i18n "discourse_cosmetics_store.admin.refund.title"}}
     >
       <:body>
         <div class="cstore-refund-form__warning">
@@ -93,40 +93,40 @@ export default class CosmeticsStorePaymentRefundModal extends Component {
 
         <Form
           @data={{this.formData}}
-          @onSubmit={{this.submit}}
           @onRegisterApi={{this.registerApi}}
+          @onSubmit={{this.submit}}
           as |form data|
         >
           <form.Field
-            @name="amount"
-            @title={{i18n
-              "discourse_cosmetics_store.admin.refund.amount"
-              currency=this.payment.currency
-            }}
             @description={{i18n
               "discourse_cosmetics_store.admin.refund.amount_help"
               amount=this.payment.remaining_amount
               currency=this.payment.currency
             }}
-            @validation="required"
+            @name="amount"
+            @title={{i18n
+              "discourse_cosmetics_store.admin.refund.amount"
+              currency=this.payment.currency
+            }}
             @type="input"
+            @validation="required"
             as |field|
           >
             <field.Control
-              type="number"
+              inputmode="decimal"
               min="0.01"
               step="0.01"
-              inputmode="decimal"
+              type="number"
             />
           </form.Field>
 
           <form.Field
+            @description={{i18n "discourse_cosmetics_store.admin.refund.reference_help"}}
+            @format="large"
             @name="refund_reference"
             @title={{i18n "discourse_cosmetics_store.admin.refund.reference"}}
-            @description={{i18n "discourse_cosmetics_store.admin.refund.reference_help"}}
-            @validation="required"
-            @format="large"
             @type="input"
+            @validation="required"
             as |field|
           >
             <field.Control
@@ -136,10 +136,10 @@ export default class CosmeticsStorePaymentRefundModal extends Component {
           </form.Field>
 
           <form.Field
-            @name="reason"
-            @title={{i18n "discourse_cosmetics_store.admin.refund.reason"}}
             @description={{i18n "discourse_cosmetics_store.admin.refund.reason_help"}}
             @format="large"
+            @name="reason"
+            @title={{i18n "discourse_cosmetics_store.admin.refund.reason"}}
             @type="input"
             as |field|
           >
@@ -153,8 +153,8 @@ export default class CosmeticsStorePaymentRefundModal extends Component {
               amount=data.amount
               currency=this.payment.currency
             }}
-            @validation="required"
             @type="checkbox"
+            @validation="required"
             as |field|
           >
             <field.Control />

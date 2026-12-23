@@ -1,4 +1,4 @@
-import CosmeticsStoreInventory from "../components/cosmetics-store-inventory";
+import CosmeticsStoreInventory from "../components/cosmetics-store-inventory.gjs";
 
 <template>
   <CosmeticsStoreInventory

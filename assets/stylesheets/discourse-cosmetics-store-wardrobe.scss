@@ -200,7 +200,7 @@
   align-items: start;
 }
 
-@media (max-width: 1024px) {
+@media (width <= 1024px) {
   // Discourse reserves top outlet spacing for ordinary pages. Store navigation
   // is its own page chrome, so on tablet/phone it should sit directly below
   // the site header instead of floating a large blank block below it.
@@ -292,7 +292,7 @@
   }
 }
 
-@media (max-width: 960px) {
+@media (width <= 960px) {
   // Stack commerce and preview as explicit grid rows on tablets. Gift forms can
   // grow freely without painting into the profile-preview row below them.
   .cstore-shell .cstore-dialog__window {
@@ -331,7 +331,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .cstore-shell .cstore-orbs__hero {
     align-items: stretch;
     flex-direction: column;
@@ -347,7 +347,7 @@
   }
 }
 
-@media (max-width: 800px) {
+@media (width <= 800px) {
   .cstore-shell .cstore-nav__brand {
     max-width: 100%;
     overflow: hidden;
@@ -371,7 +371,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .cstore-shell .cstore-section__heading {
     flex-wrap: wrap;
   }
@@ -406,7 +406,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .cstore-shell .cstore-mission {
     grid-template-columns: 48px minmax(0, 1fr);
   }
@@ -441,7 +441,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (width <= 520px) {
   .cstore-shell .cstore-grid,
   .cstore-shell .cstore-grid--featured,
   .cstore-shell .cstore-grid--wide {

@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
-import { htmlSafe } from "@ember/template";
-import { prefersReducedMotion } from "../lib/cosmetics-store-motion";
+import { trustHTML } from "@ember/template";
+import { prefersReducedMotion } from "../lib/cosmetics-store-motion.js";
 
 const CARD_WIDTH = 304;
 const CARD_HEIGHT = 444;
@@ -77,7 +77,7 @@ export default class CosmeticsStoreProfileEffectLayers extends Component {
   get geometryStyle() {
     const geometry = profileEffectGeometry(this.effect);
 
-    return htmlSafe(
+    return trustHTML(
       `--cstore-effect-left:${(-geometry.overflowHorizontal / geometry.innerWidth) * 100}%;` +
         `--cstore-effect-width:${(geometry.stageWidth / geometry.innerWidth) * 100}%;` +
         `--cstore-effect-ratio:${geometry.stageWidth} / ${geometry.stageHeight};` +
@@ -90,16 +90,16 @@ export default class CosmeticsStoreProfileEffectLayers extends Component {
   <template>
     {{#if this.layers.length}}
       <div
+        aria-hidden="true"
         class="cstore-profile-effect-layers cstore-profile-effect-layers--{{@stackOrder}}"
         style={{this.geometryStyle}}
-        aria-hidden="true"
       >
         {{#each this.layers as |layer|}}
           <img
-            class="cstore-profile-effect-layers__image cstore-profile-effect-layers__image--{{layer.anchor}}"
-            src={{layer.image_url}}
             alt=""
+            class="cstore-profile-effect-layers__image cstore-profile-effect-layers__image--{{layer.anchor}}"
             loading="eager"
+            src={{layer.image_url}}
           />
         {{/each}}
       </div>

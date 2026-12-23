@@ -1,7 +1,6 @@
 // Accessibility and motion preferences for Store-owned UI.
 // Loaded after the visual styles so keyboard focus cannot be erased by
 // legacy `outline: 0` rules in the storefront theme.
-
 .cstore-shell,
 .cstore-admin,
 .cstore-audit {
@@ -280,7 +279,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .cstore-health__heading,
   .cstore-audit__heading,
   .cstore-audit__entry header {

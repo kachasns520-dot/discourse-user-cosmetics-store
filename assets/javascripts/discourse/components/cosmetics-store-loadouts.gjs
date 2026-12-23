@@ -2,12 +2,11 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { Input } from "@ember/component";
 import { fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
@@ -230,22 +229,22 @@ export default class CosmeticsStoreLoadouts extends Component {
         <form {{on "submit" this.createLoadout}}>
           <Input
             data-testid="loadout-name-input"
-            @type="text"
-            @value={{this.newName}}
+            disabled={{this.creating}}
             maxlength="80"
             placeholder={{i18n "discourse_cosmetics_store.loadouts.name_placeholder"}}
-            disabled={{this.creating}}
+            @type="text"
+            @value={{this.newName}}
           />
           <DButton
             class="btn-primary"
             data-testid="create-loadout"
-            @type="submit"
             @disabled={{this.createDisabled}}
             @label={{if
               this.creating
               "discourse_cosmetics_store.loadouts.saving"
               "discourse_cosmetics_store.loadouts.create_action"
             }}
+            @type="submit"
           />
         </form>
         {{#if this.atLimit}}
@@ -267,9 +266,9 @@ export default class CosmeticsStoreLoadouts extends Component {
                   {{#if (eq this.editingId loadout.id)}}
                     <Input
                       data-testid="rename-loadout-input"
+                      maxlength="80"
                       @type="text"
                       @value={{this.editingName}}
-                      maxlength="80"
                     />
                   {{else}}
                     <h2>{{loadout.name}}</h2>
@@ -282,7 +281,7 @@ export default class CosmeticsStoreLoadouts extends Component {
                     {{/if}}
                   </span>
                 </div>
-                <span class="cstore-loadout-card__status" aria-hidden="true">
+                <span aria-hidden="true" class="cstore-loadout-card__status">
                   {{if loadout.can_apply "✓" "!"}}
                 </span>
               </header>
@@ -296,7 +295,7 @@ export default class CosmeticsStoreLoadouts extends Component {
                     <div class="cstore-loadout-slot__preview">
                       {{#if slot.item}}
                         {{#if slot.item.image_url}}
-                          <img src={{slot.item.image_url}} alt="" loading="lazy" />
+                          <img alt="" loading="lazy" src={{slot.item.image_url}} />
                         {{else}}
                           <span aria-hidden="true">◇</span>
                         {{/if}}

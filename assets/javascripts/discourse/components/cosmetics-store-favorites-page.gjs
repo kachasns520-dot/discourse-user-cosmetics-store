@@ -1,20 +1,19 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import {
   activeProductFilterCount,
   filterAndSortProducts,
-} from "../lib/cosmetics-store-product-filter";
-import CosmeticsStoreDialog from "./cosmetics-store-dialog";
-import CosmeticsStoreProductCard from "./cosmetics-store-product-card";
+} from "../lib/cosmetics-store-product-filter.js";
+import CosmeticsStoreDialog from "./cosmetics-store-dialog.gjs";
+import CosmeticsStoreProductCard from "./cosmetics-store-product-card.gjs";
 
 export default class CosmeticsStoreFavoritesPage extends Component {
   @service router;
@@ -364,7 +363,7 @@ export default class CosmeticsStoreFavoritesPage extends Component {
       </header>
 
       <main class="cstore-section cstore-favorites-page">
-        {{#unless this.viewer.logged_in}}
+        {{#if (not this.viewer.logged_in)}}
           <div class="cstore-empty">
             <strong>{{i18n "discourse_cosmetics_store.favorites_filters.login_title"}}</strong>
             <p>{{i18n "discourse_cosmetics_store.favorites_filters.login_description"}}</p>
@@ -390,25 +389,25 @@ export default class CosmeticsStoreFavoritesPage extends Component {
         {{else}}
           <div class="cstore-browse-layout">
             <aside
-              class="cstore-filters {{if this.filtersOpen 'is-open'}}"
               aria-label={{i18n "discourse_cosmetics_store.favorites_filters.filter_label"}}
+              class="cstore-filters {{if this.filtersOpen 'is-open'}}"
             >
               <button
-                class="cstore-filter-toggle"
-                type="button"
-                data-testid="favorites-filter-toggle"
-                aria-expanded={{this.filtersOpen}}
                 aria-controls="cstore-favorites-filter-body"
+                aria-expanded={{this.filtersOpen}}
+                class="cstore-filter-toggle"
+                data-testid="favorites-filter-toggle"
+                type="button"
                 {{on "click" this.toggleFilters}}
               >
                 <span>
                   <strong>{{i18n "discourse_cosmetics_store.favorites_filters.filter_label"}}</strong>
                   {{#if this.hasActiveFilters}}<small>{{this.activeFilterLabel}}</small>{{/if}}
                 </span>
-                <span class="cstore-filter-toggle__chevron" aria-hidden="true">⌄</span>
+                <span aria-hidden="true" class="cstore-filter-toggle__chevron">⌄</span>
               </button>
 
-              <div id="cstore-favorites-filter-body" class="cstore-filters__body">
+              <div class="cstore-filters__body" id="cstore-favorites-filter-body">
                 <div class="cstore-section__heading">
                   <div>
                     <p class="cstore-eyebrow">{{i18n "discourse_cosmetics_store.favorites_filters.eyebrow"}}</p>
@@ -420,9 +419,9 @@ export default class CosmeticsStoreFavoritesPage extends Component {
                 <label>
                   {{i18n "discourse_cosmetics_store.favorites_filters.search"}}
                   <input
+                    placeholder={{i18n "discourse_cosmetics_store.favorites_filters.search_placeholder"}}
                     type="search"
                     value={{this.search}}
-                    placeholder={{i18n "discourse_cosmetics_store.favorites_filters.search_placeholder"}}
                     {{on "input" this.updateSearch}}
                   />
                 </label>
@@ -477,11 +476,11 @@ export default class CosmeticsStoreFavoritesPage extends Component {
                 </label>
 
                 <label class="cstore-check">
-                  <input type="checkbox" checked={{this.onlyAffordable}} {{on "change" this.toggleAffordable}} />
+                  <input checked={{this.onlyAffordable}} type="checkbox" {{on "change" this.toggleAffordable}} />
                   <span>{{i18n "discourse_cosmetics_store.favorites_filters.affordable"}}</span>
                 </label>
                 <label class="cstore-check">
-                  <input type="checkbox" checked={{this.onlyOwned}} {{on "change" this.toggleOwned}} />
+                  <input checked={{this.onlyOwned}} type="checkbox" {{on "change" this.toggleOwned}} />
                   <span>{{i18n "discourse_cosmetics_store.favorites_filters.owned"}}</span>
                 </label>
 
@@ -521,14 +520,14 @@ export default class CosmeticsStoreFavoritesPage extends Component {
                 <div class="cstore-grid">
                   {{#each this.favoriteProducts as |product|}}
                     <CosmeticsStoreProductCard
-                      @product={{product}}
-                      @previewUser={{this.previewUser}}
                       @currencySymbol={{this.settings.currency_symbol}}
                       @favoritesEnabled={{this.viewer.favorites_enabled}}
                       @hoverPreview={{this.settings.hover_preview}}
-                      @onOpen={{this.openProduct}}
-                      @onGift={{this.openGift}}
                       @onFavorite={{this.toggleFavorite}}
+                      @onGift={{this.openGift}}
+                      @onOpen={{this.openProduct}}
+                      @previewUser={{this.previewUser}}
+                      @product={{product}}
                     />
                   {{/each}}
                 </div>
@@ -546,21 +545,21 @@ export default class CosmeticsStoreFavoritesPage extends Component {
               {{/if}}
             </section>
           </div>
-        {{/unless}}
+        {{/if}}
       </main>
 
       {{#if this.selectedProduct}}
         <CosmeticsStoreDialog
-          @product={{this.selectedProduct}}
-          @viewer={{this.viewer}}
-          @settings={{this.settings}}
           @balance={{this.wallet.balance}}
           @busy={{eq this.busyProductId this.selectedProduct.id}}
           @giftBusy={{eq this.busyGiftProductId this.selectedProduct.id}}
-          @startGift={{eq this.giftProductId this.selectedProduct.id}}
-          @onPurchase={{this.purchase}}
-          @onGift={{this.gift}}
           @onClose={{this.closeProduct}}
+          @onGift={{this.gift}}
+          @onPurchase={{this.purchase}}
+          @product={{this.selectedProduct}}
+          @settings={{this.settings}}
+          @startGift={{eq this.giftProductId this.selectedProduct.id}}
+          @viewer={{this.viewer}}
         />
       {{/if}}
     </div>

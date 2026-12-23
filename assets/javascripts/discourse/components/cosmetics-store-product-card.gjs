@@ -1,15 +1,14 @@
 import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
   availabilityBadge,
   availabilityDetail,
-} from "../lib/cosmetics-store-availability";
-import CosmeticsStorePreview from "./cosmetics-store-preview";
+} from "../lib/cosmetics-store-availability.js";
+import CosmeticsStorePreview from "./cosmetics-store-preview.gjs";
 
 const I18N_PREFIX = "discourse_cosmetics_store.product_card";
 
@@ -86,8 +85,8 @@ export default class CosmeticsStoreProductCard extends Component {
 
   <template>
     <article class="cstore-product {{if @product.owned 'is-owned'}} {{if (eq @product.sale_state 'upcoming') 'is-upcoming'}} {{if @hoverPreview 'has-hover-preview'}}">
-      <button class="cstore-product__open" type="button" {{on "click" (fn @onOpen @product)}} aria-label={{this.openDetailsLabel}}>
-        <CosmeticsStorePreview @product={{@product}} @previewUser={{@previewUser}} />
+      <button aria-label={{this.openDetailsLabel}} class="cstore-product__open" type="button" {{on "click" (fn @onOpen @product)}}>
+        <CosmeticsStorePreview @previewUser={{@previewUser}} @product={{@product}} />
         <span class="cstore-product__shade"></span>
         <span class="cstore-product__peek">{{dIcon "eye"}} {{this.livePreviewLabel}}</span>
         {{#if this.availabilityBadge}}
@@ -98,12 +97,12 @@ export default class CosmeticsStoreProductCard extends Component {
       {{#if @favoritesEnabled}}
         <DButton
           class="cstore-favorite {{if @product.favorite 'is-active'}}"
-          @icon="heart"
-          @translatedAriaLabel={{this.favoriteLabel}}
-          @ariaPressed={{@product.favorite}}
-          @disabled={{this.favoriteDisabled}}
           @action={{@onFavorite}}
           @actionParam={{@product}}
+          @ariaPressed={{@product.favorite}}
+          @disabled={{this.favoriteDisabled}}
+          @icon="heart"
+          @translatedAriaLabel={{this.favoriteLabel}}
         />
       {{/if}}
 
@@ -115,11 +114,11 @@ export default class CosmeticsStoreProductCard extends Component {
         {{/unless}}
         <DButton
           class="cstore-product__gift"
-          @icon="gift"
-          @disabled={{this.giftDisabled}}
-          @translatedAriaLabel={{this.giftLabel}}
           @action={{@onGift}}
           @actionParam={{@product}}
+          @disabled={{this.giftDisabled}}
+          @icon="gift"
+          @translatedAriaLabel={{this.giftLabel}}
         />
       </div>
 

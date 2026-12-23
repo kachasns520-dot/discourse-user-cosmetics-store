@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
-import { htmlSafe } from "@ember/template";
+import { trustHTML } from "@ember/template";
 import { i18n } from "discourse-i18n";
-import CosmeticsStoreProfileEffectLayers from "./cosmetics-store-profile-effect-layers";
+import CosmeticsStoreProfileEffectLayers from "./cosmetics-store-profile-effect-layers.gjs";
 
 const COLOR_PATTERN = /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([0-9\s.,%+/-]+\)|[a-z]+)$/i;
 
@@ -19,10 +19,6 @@ function nonNegativeNumber(value, fallback = 0) {
 export default class CosmeticsStoreUserCardPreview extends Component {
   get items() {
     return this.args.product?.items ?? [];
-  }
-
-  itemFor(kind) {
-    return this.items.find((item) => item.kind === kind);
   }
 
   get avatarFrame() {
@@ -110,7 +106,7 @@ export default class CosmeticsStoreUserCardPreview extends Component {
         effect.effect_overflow_horizontal ?? effect.overflow_horizontal,
       ) * previewScale;
 
-    return htmlSafe(
+    return trustHTML(
       `--cstore-user-card-from:${safeColor(source.gradient_from, "#5865f2")};` +
         `--cstore-user-card-to:${safeColor(source.gradient_to, "#eb459e")};` +
         `--cstore-user-card-glow:${safeColor(source.glow_color, "transparent")};` +
@@ -120,6 +116,10 @@ export default class CosmeticsStoreUserCardPreview extends Component {
     );
   }
 
+  itemFor(kind) {
+    return this.items.find((item) => item.kind === kind);
+  }
+
   <template>
     <div class="cstore-user-card-preview-host" style={{this.visualStyle}}>
       <CosmeticsStoreProfileEffectLayers
@@ -127,23 +127,23 @@ export default class CosmeticsStoreUserCardPreview extends Component {
         @stackOrder="back"
       />
 
-      <article class="cstore-user-card-preview" aria-label={{i18n "discourse_cosmetics_store.user_card_preview.aria_label" name=this.displayName}}>
+      <article aria-label={{i18n "discourse_cosmetics_store.user_card_preview.aria_label" name=this.displayName}} class="cstore-user-card-preview">
         <div class={{this.bannerClass}}>
           {{#if this.backgroundUrl}}
-            <img src={{this.backgroundUrl}} alt="" loading="eager" />
+            <img alt="" loading="eager" src={{this.backgroundUrl}} />
           {{/if}}
         </div>
 
         <div class="cstore-user-card-preview__avatar-wrap">
           <span class="cstore-user-card-preview__avatar">
             {{#if this.avatarUrl}}
-              <img src={{this.avatarUrl}} alt="" loading="eager" />
+              <img alt="" loading="eager" src={{this.avatarUrl}} />
             {{else}}
               <b>{{this.initial}}</b>
             {{/if}}
           </span>
           {{#if this.avatarFrameUrl}}
-            <img class="cstore-user-card-preview__avatar-frame" src={{this.avatarFrameUrl}} alt="" loading="eager" />
+            <img alt="" class="cstore-user-card-preview__avatar-frame" loading="eager" src={{this.avatarFrameUrl}} />
           {{/if}}
           <i class="cstore-user-card-preview__status" title={{i18n "discourse_cosmetics_store.user_card_preview.online"}}></i>
         </div>
@@ -151,7 +151,7 @@ export default class CosmeticsStoreUserCardPreview extends Component {
         <div class="cstore-user-card-preview__body">
           <div class="cstore-user-card-preview__nameplate {{if this.nameplate 'has-nameplate'}}">
             {{#if this.nameplate.image_url}}
-              <img src={{this.nameplate.image_url}} alt="" loading="eager" />
+              <img alt="" loading="eager" src={{this.nameplate.image_url}} />
             {{/if}}
             <strong>{{this.displayName}}</strong>
           </div>
@@ -166,12 +166,12 @@ export default class CosmeticsStoreUserCardPreview extends Component {
         </div>
 
         {{#if this.cardDecorationUrl}}
-          <img class="cstore-user-card-preview__decoration" src={{this.cardDecorationUrl}} alt="" loading="eager" />
+          <img alt="" class="cstore-user-card-preview__decoration" loading="eager" src={{this.cardDecorationUrl}} />
         {{/if}}
 
         {{#unless this.hasProfileEffectLayers}}
           {{#if this.profileEffectUrl}}
-            <img class="cstore-user-card-preview__legacy-effect" src={{this.profileEffectUrl}} alt="" loading="eager" />
+            <img alt="" class="cstore-user-card-preview__legacy-effect" loading="eager" src={{this.profileEffectUrl}} />
           {{/if}}
         {{/unless}}
       </article>

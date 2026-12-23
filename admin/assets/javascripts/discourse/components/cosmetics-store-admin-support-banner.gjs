@@ -17,18 +17,18 @@ export default class CosmeticsStoreAdminSupportBanner extends Component {
   <template>
     {{#if this.showBanner}}
       <a
+        aria-label="Support this project on Buy Me a Coffee"
         class="cstore-admin-support-banner"
         href={{SUPPORT_URL}}
-        target="_blank"
         rel="noopener noreferrer"
-        aria-label="Support this project on Buy Me a Coffee"
+        target="_blank"
       >
         <img
+          alt="Buy Me a Coffee"
+          height="49"
+          loading="eager"
           src={{BANNER_URL}}
           width="174"
-          height="49"
-          alt="Buy Me a Coffee"
-          loading="eager"
         />
       </a>
     {{/if}}

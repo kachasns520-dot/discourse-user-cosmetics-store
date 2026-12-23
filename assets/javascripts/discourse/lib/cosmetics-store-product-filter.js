@@ -1,4 +1,4 @@
-import { availabilityMatches } from "./cosmetics-store-availability";
+import { availabilityMatches } from "./cosmetics-store-availability.js";
 
 function normalizedText(value) {
   return String(value ?? "")

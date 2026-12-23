@@ -92,7 +92,7 @@ export default class CosmeticsStoreMissionsAdmin extends Component {
               {{#each this.missions as |mission|}}
                 <tr class="d-table__row">
                   <td class="d-table__cell --overview">
-                    <span class="cstore-admin-missions-table__icon" aria-hidden="true">{{mission.icon}}</span>
+                    <span aria-hidden="true" class="cstore-admin-missions-table__icon">{{mission.icon}}</span>
                     <span>
                       <strong>{{mission.name}}</strong>
                       {{#if mission.description}}<small>{{mission.description}}</small>{{/if}}
@@ -124,9 +124,9 @@ export default class CosmeticsStoreMissionsAdmin extends Component {
                     <div class="d-table__cell-actions">
                       <DButton
                         class="btn-default btn-small"
+                        @label="discourse_cosmetics_store.admin.mission.edit_action"
                         @route={{EDIT_ROUTE}}
                         @routeModels={{mission.id}}
-                        @label="discourse_cosmetics_store.admin.mission.edit_action"
                       />
                       <DButton
                         class="btn-transparent --danger btn-small"
@@ -143,9 +143,9 @@ export default class CosmeticsStoreMissionsAdmin extends Component {
         </div>
       {{else}}
         <AdminConfigAreaEmptyList
-          @emptyLabel="discourse_cosmetics_store.admin.mission.empty"
           @ctaLabel="discourse_cosmetics_store.admin.mission.add"
           @ctaRoute={{NEW_ROUTE}}
+          @emptyLabel="discourse_cosmetics_store.admin.mission.empty"
         />
       {{/if}}
     </section>

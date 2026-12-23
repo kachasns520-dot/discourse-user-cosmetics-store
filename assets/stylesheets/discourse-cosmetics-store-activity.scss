@@ -196,13 +196,13 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .cstore-activity__wallet {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .cstore-activity__heading {
     align-items: stretch;
 
@@ -237,7 +237,7 @@
   }
 }
 
-@media (max-width: 390px) {
+@media (width <= 390px) {
   .cstore-activity__wallet {
     grid-template-columns: 1fr;
   }

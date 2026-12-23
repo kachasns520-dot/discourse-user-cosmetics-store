@@ -1,4 +1,4 @@
-import CosmeticsStoreLoadouts from "../components/cosmetics-store-loadouts";
+import CosmeticsStoreLoadouts from "../components/cosmetics-store-loadouts.gjs";
 
 <template>
   <CosmeticsStoreLoadouts

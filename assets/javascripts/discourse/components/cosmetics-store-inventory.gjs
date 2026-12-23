@@ -1,11 +1,10 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -245,7 +244,7 @@ export default class CosmeticsStoreInventory extends Component {
                 >
                   <div class="cstore-product__open">
                     {{#if item.image_url}}
-                      <img src={{item.image_url}} alt="" loading="lazy" />
+                      <img alt="" loading="lazy" src={{item.image_url}} />
                     {{else}}
                       <span aria-hidden="true">{{dIcon "image"}}</span>
                     {{/if}}

@@ -1,9 +1,8 @@
 import Component from "@glimmer/component";
-import { htmlSafe } from "@ember/template";
-import { eq } from "discourse/truth-helpers";
+import { trustHTML } from "@ember/template";
 import { i18n } from "discourse-i18n";
-import { prefersReducedMotion } from "../lib/cosmetics-store-motion";
-import CosmeticsStoreProfileEffectLayers from "./cosmetics-store-profile-effect-layers";
+import { prefersReducedMotion } from "../lib/cosmetics-store-motion.js";
+import CosmeticsStoreProfileEffectLayers from "./cosmetics-store-profile-effect-layers.gjs";
 
 const MOTION_HEAVY_KINDS = new Set(["card_decoration", "profile_effect"]);
 const I18N_PREFIX = "discourse_cosmetics_store.preview";
@@ -32,7 +31,7 @@ export default class CosmeticsStorePreview extends Component {
       ...item,
       hasEffectLayers: Array.isArray(item.layers) && item.layers.length > 0,
       showMotionAsset: !reduceMotion || !MOTION_HEAVY_KINDS.has(item.kind),
-      visualStyle: htmlSafe(
+      visualStyle: trustHTML(
         `--cstore-from:${item.gradient_from || "#5865f2"};` +
           `--cstore-to:${item.gradient_to || "#eb459e"};` +
           `--cstore-glow:${item.glow_color || "transparent"}`,
@@ -57,9 +56,9 @@ export default class CosmeticsStorePreview extends Component {
   <template>
     <div class="cstore-preview {{if this.isBundle 'cstore-preview--bundle' 'cstore-preview--single'}}">
       {{#if @product.preview_background_url}}
-        <img class="cstore-preview__background" src={{@product.preview_background_url}} alt="" loading="lazy" />
+        <img alt="" class="cstore-preview__background" loading="lazy" src={{@product.preview_background_url}} />
       {{else if @product.card_image_url}}
-        <img class="cstore-preview__background cstore-preview__background--card" src={{@product.card_image_url}} alt="" loading="lazy" />
+        <img alt="" class="cstore-preview__background cstore-preview__background--card" loading="lazy" src={{@product.card_image_url}} />
       {{/if}}
       <div class="cstore-preview__surface">
         {{#each this.previewItems as |item|}}
@@ -67,21 +66,21 @@ export default class CosmeticsStorePreview extends Component {
             {{#if (eq item.kind "avatar_frame")}}
               <span class="cstore-preview__avatar">
                 {{#if this.previewAvatarUrl}}
-                  <img class="cstore-preview__avatar-image" src={{this.previewAvatarUrl}} alt="" loading="eager" />
+                  <img alt="" class="cstore-preview__avatar-image" loading="eager" src={{this.previewAvatarUrl}} />
                 {{else}}
                   <i></i>
                 {{/if}}
               </span>
-              {{#if item.image_url}}<img class="cstore-preview__frame" src={{item.image_url}} alt="" loading="lazy" />{{/if}}
+              {{#if item.image_url}}<img alt="" class="cstore-preview__frame" loading="lazy" src={{item.image_url}} />{{/if}}
             {{else if (eq item.kind "nameplate")}}
               <span class="cstore-preview__nameplate">
-                {{#if item.image_url}}<img src={{item.image_url}} alt="" loading="lazy" />{{/if}}
+                {{#if item.image_url}}<img alt="" loading="lazy" src={{item.image_url}} />{{/if}}
                 <b>{{this.previewName}}</b>
               </span>
             {{else if (eq item.kind "card_decoration")}}
               <span class="cstore-preview__card">
                 {{#if item.showMotionAsset}}
-                  {{#if item.image_url}}<img src={{item.image_url}} alt="" loading="lazy" />{{/if}}
+                  {{#if item.image_url}}<img alt="" loading="lazy" src={{item.image_url}} />{{/if}}
                 {{/if}}
                 <i></i><b>{{this.userCardLabel}}</b>
               </span>
@@ -94,7 +93,7 @@ export default class CosmeticsStorePreview extends Component {
                 <span class="cstore-preview__effect-card"><i></i></span>
                 {{#unless item.hasEffectLayers}}
                   {{#if item.showMotionAsset}}
-                    {{#if item.image_url}}<img class="cstore-preview__effect-legacy" src={{item.image_url}} alt="" loading="lazy" />{{/if}}
+                    {{#if item.image_url}}<img alt="" class="cstore-preview__effect-legacy" loading="lazy" src={{item.image_url}} />{{/if}}
                   {{/if}}
                 {{/unless}}
                 <CosmeticsStoreProfileEffectLayers

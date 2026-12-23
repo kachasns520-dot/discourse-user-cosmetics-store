@@ -88,8 +88,8 @@ export default class CosmeticsStoreMissionForm extends Component {
 
   <template>
     <BackButton
-      @route={{MISSIONS_ROUTE}}
       @label="discourse_cosmetics_store.admin.mission.back"
+      @route={{MISSIONS_ROUTE}}
     />
 
     <div class="admin-config-area cstore-admin-mission-form-page">
@@ -98,22 +98,22 @@ export default class CosmeticsStoreMissionForm extends Component {
           <:content>
             <p>{{i18n "discourse_cosmetics_store.admin.mission.verification_help"}}</p>
 
-            <Form @onSubmit={{this.save}} @data={{this.formData}} as |form|>
+            <Form @data={{this.formData}} @onSubmit={{this.save}} as |form|>
               <form.Field
+                @format="large"
                 @name="name"
                 @title={{i18n "discourse_cosmetics_store.admin.mission.name"}}
-                @validation="required"
-                @format="large"
                 @type="input"
+                @validation="required"
                 as |field|
               >
                 <field.Control maxlength="120" />
               </form.Field>
 
               <form.Field
+                @format="large"
                 @name="key"
                 @title={{i18n "discourse_cosmetics_store.admin.mission.key"}}
-                @format="large"
                 @type="input"
                 as |field|
               >
@@ -126,8 +126,8 @@ export default class CosmeticsStoreMissionForm extends Component {
               <form.Field
                 @name="metric"
                 @title={{i18n "discourse_cosmetics_store.admin.mission.metric"}}
-                @validation="required"
                 @type="select"
+                @validation="required"
                 as |field|
               >
                 <field.Control @includeNone={{false}} as |select|>
@@ -140,8 +140,8 @@ export default class CosmeticsStoreMissionForm extends Component {
               <form.Field
                 @name="target"
                 @title={{i18n "discourse_cosmetics_store.admin.mission.target"}}
-                @validation="required"
                 @type="input-number"
+                @validation="required"
                 as |field|
               >
                 <field.Control min="1" step="1" />
@@ -150,8 +150,8 @@ export default class CosmeticsStoreMissionForm extends Component {
               <form.Field
                 @name="reward"
                 @title={{i18n "discourse_cosmetics_store.admin.mission.reward"}}
-                @validation="required"
                 @type="input-number"
+                @validation="required"
                 as |field|
               >
                 <field.Control min="0" step="1" />
@@ -203,9 +203,9 @@ export default class CosmeticsStoreMissionForm extends Component {
               </form.Field>
 
               <form.Field
+                @format="large"
                 @name="description"
                 @title={{i18n "discourse_cosmetics_store.admin.mission.description"}}
-                @format="large"
                 @type="textarea"
                 as |field|
               >
@@ -213,8 +213,8 @@ export default class CosmeticsStoreMissionForm extends Component {
               </form.Field>
 
               <form.Submit
-                @label="discourse_cosmetics_store.admin.mission.save"
                 @disabled={{this.saving}}
+                @label="discourse_cosmetics_store.admin.mission.save"
               />
             </Form>
           </:content>

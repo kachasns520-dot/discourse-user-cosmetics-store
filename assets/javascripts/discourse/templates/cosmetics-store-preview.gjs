@@ -1,4 +1,4 @@
-import CosmeticsStorePreviewStudio from "../components/cosmetics-store-preview-studio";
+import CosmeticsStorePreviewStudio from "../components/cosmetics-store-preview-studio.gjs";
 
 <template>
   <CosmeticsStorePreviewStudio

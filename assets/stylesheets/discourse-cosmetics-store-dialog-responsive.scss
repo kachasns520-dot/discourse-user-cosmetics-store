@@ -350,7 +350,6 @@
 @include viewport.until(sm) {
   .d-modal.cstore-product-modal {
     --modal-max-height: calc(var(--composer-vh, 1dvh) * 94);
-
     align-items: flex-end;
     overflow: hidden;
 

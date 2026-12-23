@@ -1,15 +1,14 @@
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { on } from "@ember/modifier";
 import AdminConfigAreaCard from "discourse/admin/components/admin-config-area-card";
 import BackButton from "discourse/components/back-button";
 import Form from "discourse/components/form";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 
 const ADMIN_API_BASE = "/admin/plugins/user-cosmetics-store";
@@ -43,7 +42,8 @@ export default class CosmeticsStoreProductForm extends Component {
   @service router;
 
   @tracked saving = false;
-  @tracked cosmeticItemIds = [
+  @tracked
+  cosmeticItemIds = [
     ...(this.args.product?.cosmetic_item_ids ?? []),
   ];
 
@@ -149,8 +149,8 @@ export default class CosmeticsStoreProductForm extends Component {
 
   <template>
     <BackButton
-      @route={{PRODUCTS_ROUTE}}
       @label="discourse_cosmetics_store.admin.product.back"
+      @route={{PRODUCTS_ROUTE}}
     />
 
     <div class="admin-config-area cstore-admin-product-form-page">
@@ -159,22 +159,22 @@ export default class CosmeticsStoreProductForm extends Component {
           <:content>
             <p>{{i18n "discourse_cosmetics_store.admin.product.exclusive_help"}}</p>
 
-            <Form @onSubmit={{this.save}} @data={{this.formData}} as |form data|>
+            <Form @data={{this.formData}} @onSubmit={{this.save}} as |form data|>
               <form.Field
+                @format="large"
                 @name="name"
                 @title={{i18n "discourse_cosmetics_store.admin.product.name"}}
-                @validation="required"
-                @format="large"
                 @type="input"
+                @validation="required"
                 as |field|
               >
                 <field.Control maxlength="120" />
               </form.Field>
 
               <form.Field
+                @format="large"
                 @name="slug"
                 @title={{i18n "discourse_cosmetics_store.admin.product.slug"}}
-                @format="large"
                 @type="input"
                 as |field|
               >
@@ -187,8 +187,8 @@ export default class CosmeticsStoreProductForm extends Component {
               <form.Field
                 @name="product_type"
                 @title={{i18n "discourse_cosmetics_store.admin.product.product_type"}}
-                @validation="required"
                 @type="select"
+                @validation="required"
                 as |field|
               >
                 <field.Control as |select|>
@@ -200,11 +200,11 @@ export default class CosmeticsStoreProductForm extends Component {
               <form.Field
                 @name="price"
                 @title={{i18n "discourse_cosmetics_store.admin.product.price"}}
-                @validation="required"
                 @type="input"
+                @validation="required"
                 as |field|
               >
-                <field.Control type="number" min="0" />
+                <field.Control min="0" type="number" />
               </form.Field>
 
               <form.Field
@@ -234,13 +234,13 @@ export default class CosmeticsStoreProductForm extends Component {
                 @type="input"
                 as |field|
               >
-                <field.Control type="number" min="0" />
+                <field.Control min="0" type="number" />
               </form.Field>
 
               <form.Field
+                @format="large"
                 @name="tags_csv"
                 @title={{i18n "discourse_cosmetics_store.admin.product.tags"}}
-                @format="large"
                 @type="input"
                 as |field|
               >
@@ -265,16 +265,16 @@ export default class CosmeticsStoreProductForm extends Component {
                 <field.Control maxlength="140" placeholder={{i18n "discourse_cosmetics_store.admin.product.collection_slug_placeholder"}} />
               </form.Field>
 
-              <form.Field @name="collection_image_url" @title={{i18n "discourse_cosmetics_store.admin.product.collection_image_url"}} @format="large" @type="input" as |field|>
+              <form.Field @format="large" @name="collection_image_url" @title={{i18n "discourse_cosmetics_store.admin.product.collection_image_url"}} @type="input" as |field|>
                 <field.Control type="url" />
               </form.Field>
-              <form.Field @name="card_image_url" @title={{i18n "discourse_cosmetics_store.admin.product.card_image_url"}} @format="large" @type="input" as |field|>
+              <form.Field @format="large" @name="card_image_url" @title={{i18n "discourse_cosmetics_store.admin.product.card_image_url"}} @type="input" as |field|>
                 <field.Control type="url" />
               </form.Field>
-              <form.Field @name="hero_image_url" @title={{i18n "discourse_cosmetics_store.admin.product.hero_image_url"}} @format="large" @type="input" as |field|>
+              <form.Field @format="large" @name="hero_image_url" @title={{i18n "discourse_cosmetics_store.admin.product.hero_image_url"}} @type="input" as |field|>
                 <field.Control type="url" />
               </form.Field>
-              <form.Field @name="preview_background_url" @title={{i18n "discourse_cosmetics_store.admin.product.preview_background_url"}} @format="large" @type="input" as |field|>
+              <form.Field @format="large" @name="preview_background_url" @title={{i18n "discourse_cosmetics_store.admin.product.preview_background_url"}} @type="input" as |field|>
                 <field.Control type="url" />
               </form.Field>
 
@@ -286,13 +286,13 @@ export default class CosmeticsStoreProductForm extends Component {
               </form.Field>
 
               <form.Field
+                @format="large"
                 @name="description"
                 @title={{i18n "discourse_cosmetics_store.admin.product.description"}}
-                @format="large"
                 @type="textarea"
                 as |field|
               >
-                <field.Control rows="4" maxlength="4000" />
+                <field.Control maxlength="4000" rows="4" />
               </form.Field>
 
               <form.Field @name="enabled" @title={{i18n "discourse_cosmetics_store.admin.product.enabled"}} @type="checkbox" as |field|><field.Control /></form.Field>
@@ -316,15 +316,15 @@ export default class CosmeticsStoreProductForm extends Component {
                       {{#each group.items as |item|}}
                         <label class={{if item.enabled "" "is-disabled-item"}}>
                           <input
-                            type={{if (eq data.product_type "item") "radio" "checkbox"}}
-                            name={{if (eq data.product_type "item") "cosmetic-item" "cosmetic-items"}}
                             checked={{item.selected}}
                             disabled={{item.disabled}}
+                            name={{if (eq data.product_type "item") "cosmetic-item" "cosmetic-items"}}
+                            type={{if (eq data.product_type "item") "radio" "checkbox"}}
                             {{on "change" (fn this.toggleCosmetic item data.product_type)}}
                           />
                           <span>
                             {{#if item.image_url}}
-                              <img src={{item.image_url}} alt="" loading="lazy" />
+                              <img alt="" loading="lazy" src={{item.image_url}} />
                             {{else}}
                               <i>✦</i>
                             {{/if}}
@@ -339,8 +339,8 @@ export default class CosmeticsStoreProductForm extends Component {
               </fieldset>
 
               <form.Submit
-                @label="discourse_cosmetics_store.admin.product.save"
                 @disabled={{this.saving}}
+                @label="discourse_cosmetics_store.admin.product.save"
               />
             </Form>
           </:content>

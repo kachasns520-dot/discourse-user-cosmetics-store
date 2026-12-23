@@ -3,7 +3,6 @@ import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import Form from "discourse/components/form";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DModal, {
   CLOSE_INITIATED_BY_CLICK_OUTSIDE,
@@ -13,8 +12,8 @@ import { i18n } from "discourse-i18n";
 import {
   availabilityBadge,
   availabilityDetail,
-} from "../lib/cosmetics-store-availability";
-import CosmeticsStoreUserCardPreview from "./cosmetics-store-user-card-preview";
+} from "../lib/cosmetics-store-availability.js";
+import CosmeticsStoreUserCardPreview from "./cosmetics-store-user-card-preview.gjs";
 
 const I18N_PREFIX = "discourse_cosmetics_store.dialog";
 
@@ -142,14 +141,14 @@ export default class CosmeticsStoreDialog extends Component {
 
   <template>
     <DModal
+      class="cstore-product-modal --max"
       @autofocus={{false}}
-      @title={{@product.name}}
-      @subtitle={{@product.description}}
-      @closeModal={{@onClose}}
       @beforeClose={{this.beforeClose}}
       @bodyClass="cstore-dialog__body"
+      @closeModal={{@onClose}}
       @inline={{@inline}}
-      class="cstore-product-modal --max"
+      @subtitle={{@product.description}}
+      @title={{@product.name}}
     >
       <:body>
         <div class="cstore-dialog__window">
@@ -178,7 +177,7 @@ export default class CosmeticsStoreDialog extends Component {
               {{#each @product.items as |item|}}
                 <article>
                   {{#if item.image_url}}
-                    <img src={{item.image_url}} alt="" loading="lazy" />
+                    <img alt="" loading="lazy" src={{item.image_url}} />
                   {{else}}
                     <span>{{dIcon "image"}}</span>
                   {{/if}}
@@ -207,11 +206,11 @@ export default class CosmeticsStoreDialog extends Component {
                 </span>
               {{else if @viewer.logged_in}}
                 <DButton
+                  class="cstore-buy btn-primary"
                   @action={{fn @onPurchase @product}}
                   @disabled={{this.purchaseDisabled}}
                   @icon="cart-shopping"
                   @translatedLabel={{this.purchaseLabel}}
-                  class="cstore-buy btn-primary"
                 />
               {{else if (eq @product.sale_state "upcoming")}}
                 <span class="cstore-owned-label">
@@ -227,11 +226,11 @@ export default class CosmeticsStoreDialog extends Component {
 
               {{#if @viewer.logged_in}}
                 <DButton
+                  class="cstore-gift-toggle"
                   @action={{this.toggleGift}}
                   @disabled={{this.giftDisabled}}
                   @icon="gift"
                   @translatedLabel={{this.giftLabel}}
-                  class="cstore-gift-toggle"
                 />
               {{/if}}
             </div>
@@ -239,18 +238,18 @@ export default class CosmeticsStoreDialog extends Component {
             {{#if this.giftMode}}
               <div class="cstore-gift-panel">
                 <Form
+                  class="cstore-gift-formkit"
                   @data={{this.giftFormData}}
                   @onSubmit={{this.submitGift}}
-                  class="cstore-gift-formkit"
                   as |form|
                 >
                   <form.Field
+                    @disabled={{this.giftDisabled}}
+                    @helpText={{this.giftHelpText}}
                     @name="recipient"
                     @title={{this.giftRecipientTitle}}
                     @type="input"
                     @validation="required:trim"
-                    @disabled={{this.giftDisabled}}
-                    @helpText={{this.giftHelpText}}
                     as |field|
                   >
                     <field.Control
@@ -262,9 +261,9 @@ export default class CosmeticsStoreDialog extends Component {
 
                   <form.Actions>
                     <form.Submit
+                      class="btn-primary"
                       @disabled={{this.giftDisabled}}
                       @translatedLabel={{this.giftSubmitLabel}}
-                      class="btn-primary"
                     />
                   </form.Actions>
                 </Form>

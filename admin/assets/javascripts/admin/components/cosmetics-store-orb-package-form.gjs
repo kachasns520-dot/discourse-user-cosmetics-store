@@ -1,9 +1,9 @@
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { on } from "@ember/modifier";
 import AdminConfigAreaCard from "discourse/admin/components/admin-config-area-card";
 import BackButton from "discourse/components/back-button";
 import Form from "discourse/components/form";
@@ -32,7 +32,8 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
 
   @tracked saving = false;
   @tracked validationError = null;
-  @tracked providerIds = this.args.package
+  @tracked
+  providerIds = this.args.package
     ? [...(this.args.package.providers ?? [])]
     : (this.args.catalog?.payment_providers ?? [])
         .filter((provider) => provider.enabled)
@@ -123,8 +124,8 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
 
   <template>
     <BackButton
-      @route={{PAYMENTS_ROUTE}}
       @label="discourse_cosmetics_store.admin.orb_package.back"
+      @route={{PAYMENTS_ROUTE}}
     />
 
     <div class="admin-config-area cstore-admin-orb-package-form-page">
@@ -139,13 +140,13 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
               </div>
             {{/if}}
 
-            <Form @onSubmit={{this.save}} @data={{this.formData}} as |form|>
+            <Form @data={{this.formData}} @onSubmit={{this.save}} as |form|>
               <form.Field
+                @format="large"
                 @name="name"
                 @title={{i18n "discourse_cosmetics_store.admin.orb_package.name"}}
-                @validation="required"
-                @format="large"
                 @type="input"
+                @validation="required"
                 as |field|
               >
                 <field.Control maxlength="120" />
@@ -154,19 +155,19 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
               <form.Field
                 @name="orb_amount"
                 @title={{i18n "discourse_cosmetics_store.admin.orb_package.orb_amount"}}
-                @validation="required"
                 @type="input-number"
+                @validation="required"
                 as |field|
               >
                 <field.Control min="1" />
               </form.Field>
 
               <form.Field
+                @description={{i18n "discourse_cosmetics_store.admin.orb_package.price_help"}}
                 @name="price"
                 @title={{i18n "discourse_cosmetics_store.admin.orb_package.price"}}
-                @description={{i18n "discourse_cosmetics_store.admin.orb_package.price_help"}}
-                @validation="required"
                 @type="input"
+                @validation="required"
                 as |field|
               >
                 <field.Control inputmode="decimal" placeholder="49.90" />
@@ -175,8 +176,8 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
               <form.Field
                 @name="currency"
                 @title={{i18n "discourse_cosmetics_store.admin.orb_package.currency"}}
-                @validation="required"
                 @type="select"
+                @validation="required"
                 as |field|
               >
                 <field.Control as |select|>
@@ -197,9 +198,9 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
               </form.Field>
 
               <form.Field
+                @format="large"
                 @name="description"
                 @title={{i18n "discourse_cosmetics_store.admin.orb_package.description"}}
-                @format="large"
                 @type="textarea"
                 as |field|
               >
@@ -207,16 +208,16 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
               </form.Field>
 
               <form.Field
-                @name="shopier_checkout_url"
-                @title={{i18n "discourse_cosmetics_store.admin.orb_package.shopier_checkout_url"}}
                 @description={{i18n "discourse_cosmetics_store.admin.orb_package.shopier_checkout_help"}}
                 @format="large"
+                @name="shopier_checkout_url"
+                @title={{i18n "discourse_cosmetics_store.admin.orb_package.shopier_checkout_url"}}
                 @type="input"
                 as |field|
               >
                 <field.Control
-                  type="url"
                   placeholder="https://www.shopier.com/..."
+                  type="url"
                 />
               </form.Field>
 
@@ -235,9 +236,9 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
                 {{#each this.providerRows as |provider|}}
                   <label>
                     <input
-                      type="checkbox"
                       checked={{provider.selected}}
                       disabled={{if provider.enabled false true}}
+                      type="checkbox"
                       {{on "change" (fn this.toggleProvider provider)}}
                     />
                     {{provider.label}}
@@ -271,8 +272,8 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
               </form.Field>
 
               <form.Submit
-                @label="discourse_cosmetics_store.admin.orb_package.save"
                 @disabled={{this.saving}}
+                @label="discourse_cosmetics_store.admin.orb_package.save"
               />
             </Form>
           </:content>

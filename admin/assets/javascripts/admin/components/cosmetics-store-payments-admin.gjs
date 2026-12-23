@@ -203,9 +203,9 @@ export default class CosmeticsStorePaymentsAdmin extends Component {
                       <div class="d-table__cell-actions">
                         <DButton
                           class="btn-default btn-small"
+                          @label="discourse_cosmetics_store.admin.orb_package.edit_action"
                           @route={{EDIT_ROUTE}}
                           @routeModels={{packageRow.id}}
-                          @label="discourse_cosmetics_store.admin.orb_package.edit_action"
                         />
                         <DButton
                           class="btn-transparent --danger btn-small"
@@ -226,9 +226,9 @@ export default class CosmeticsStorePaymentsAdmin extends Component {
           </div>
         {{else}}
           <AdminConfigAreaEmptyList
-            @emptyLabel="discourse_cosmetics_store.admin.orb_package.empty"
             @ctaLabel="discourse_cosmetics_store.admin.orb_package.add"
             @ctaRoute={{NEW_ROUTE}}
+            @emptyLabel="discourse_cosmetics_store.admin.orb_package.empty"
           />
         {{/if}}
       </section>

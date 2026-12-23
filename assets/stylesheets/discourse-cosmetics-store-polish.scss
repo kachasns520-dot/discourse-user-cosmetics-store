@@ -1,6 +1,5 @@
 // Final storefront polish. This layer intentionally depends on Discourse
 // semantic theme variables so it remains compatible with light/dark themes.
-
 .cstore-shell {
   --cstore-soft-surface: color-mix(in srgb, var(--primary) 4%, var(--secondary));
   --cstore-raised-surface: color-mix(in srgb, var(--primary) 7%, var(--secondary));

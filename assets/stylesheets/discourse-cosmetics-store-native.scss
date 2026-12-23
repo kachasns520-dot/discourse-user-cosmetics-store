@@ -2,7 +2,6 @@
 // Keep product/payment behavior in the existing components; this file only
 // aligns the public store with core Discourse layout, colors, spacing, and
 // responsive behavior.
-
 .cosmetics-store-route {
   background: var(--d-content-background, var(--secondary));
 
@@ -32,7 +31,6 @@
   --cstore-green: var(--success);
   --cstore-gold: var(--highlight);
   --cstore-radius: var(--d-border-radius, 4px);
-
   min-height: 0;
   background: transparent;
   color: var(--primary);

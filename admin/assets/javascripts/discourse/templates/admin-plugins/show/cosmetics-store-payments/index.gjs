@@ -8,16 +8,16 @@ const NEW_ROUTE = "adminPlugins.show.cosmetics-store-payments.new";
 export default <template>
   <div class="admin-config-page__main-area">
     <DPageSubheader
-      @titleLabel={{i18n "discourse_cosmetics_store.admin.payments"}}
       @descriptionLabel={{i18n "discourse_cosmetics_store.admin.payments_description"}}
+      @titleLabel={{i18n "discourse_cosmetics_store.admin.payments"}}
     >
       <:actions as |actions|>
         <actions.Wrapped>
           <DButton
             class="btn-primary"
-            @route={{NEW_ROUTE}}
             @icon="plus"
             @label="discourse_cosmetics_store.admin.orb_package.add"
+            @route={{NEW_ROUTE}}
           />
         </actions.Wrapped>
       </:actions>

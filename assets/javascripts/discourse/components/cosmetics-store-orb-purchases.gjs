@@ -1,11 +1,10 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { action } from "@ember/object";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DModal from "discourse/ui-kit/d-modal";
 import { i18n } from "discourse-i18n";
@@ -14,7 +13,8 @@ export default class CosmeticsStoreOrbPurchases extends Component {
   @tracked selectedPackage = null;
   @tracked selectedProvider = "";
   @tracked busy = false;
-  @tracked billing = {
+  @tracked
+  billing = {
     name: "",
     address: "",
     phone: "",
@@ -100,7 +100,7 @@ export default class CosmeticsStoreOrbPurchases extends Component {
   }
 
   <template>
-    <section id="orb-yukle" class="cstore-cash-packages" tabindex="-1">
+    <section class="cstore-cash-packages" id="orb-yukle" tabindex="-1">
       <div class="cstore-section__heading">
         <div>
           <p class="cstore-eyebrow">
@@ -130,8 +130,8 @@ export default class CosmeticsStoreOrbPurchases extends Component {
               <h3>{{packageRow.name}}</h3>
               <p>{{packageRow.description}}</p>
               <button
-                type="button"
                 data-testid="orb-package-open"
+                type="button"
                 {{on "click" (fn this.open packageRow)}}
               >
                 {{i18n
@@ -192,12 +192,12 @@ export default class CosmeticsStoreOrbPurchases extends Component {
 
     {{#if this.selectedPackage}}
       <DModal
-        @autofocus={{false}}
-        @title={{this.selectedPackage.name}}
-        @closeModal={{this.close}}
-        @bodyClass="cstore-payment-dialog__body"
-        @inline={{@inline}}
         class="cstore-payment-dialog --large"
+        @autofocus={{false}}
+        @bodyClass="cstore-payment-dialog__body"
+        @closeModal={{this.close}}
+        @inline={{@inline}}
+        @title={{this.selectedPackage.name}}
       >
         <:body>
           <form class="cstore-payment-dialog__window" {{on "submit" this.checkout}}>
@@ -217,10 +217,10 @@ export default class CosmeticsStoreOrbPurchases extends Component {
                   <DButton
                     class={{if (eq provider.id this.selectedProvider) "is-active"}}
                     data-testid="payment-provider"
-                    @translatedLabel={{provider.label}}
-                    @ariaPressed={{eq provider.id this.selectedProvider}}
                     @action={{this.chooseProvider}}
                     @actionParam={{provider.id}}
+                    @ariaPressed={{eq provider.id this.selectedProvider}}
+                    @translatedLabel={{provider.label}}
                   />
                 {{/each}}
               </div>
@@ -232,32 +232,32 @@ export default class CosmeticsStoreOrbPurchases extends Component {
                 </legend>
                 <label>
                   {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.name"}}
-                  <input required value={{this.billing.name}} autocomplete="name" {{on "input" (fn this.updateBilling "name")}} />
+                  <input autocomplete="name" required value={{this.billing.name}} {{on "input" (fn this.updateBilling "name")}} />
                 </label>
                 <label>
                   {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.phone"}}
-                  <input required value={{this.billing.phone}} autocomplete="tel" {{on "input" (fn this.updateBilling "phone")}} />
+                  <input autocomplete="tel" required value={{this.billing.phone}} {{on "input" (fn this.updateBilling "phone")}} />
                 </label>
                 <label class="is-wide">
                   {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.address"}}
-                  <input required value={{this.billing.address}} autocomplete="street-address" {{on "input" (fn this.updateBilling "address")}} />
+                  <input autocomplete="street-address" required value={{this.billing.address}} {{on "input" (fn this.updateBilling "address")}} />
                 </label>
                 <label>
                   {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.city"}}
-                  <input required value={{this.billing.city}} autocomplete="address-level2" {{on "input" (fn this.updateBilling "city")}} />
+                  <input autocomplete="address-level2" required value={{this.billing.city}} {{on "input" (fn this.updateBilling "city")}} />
                 </label>
                 <label>
                   {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.country"}}
-                  <input required value={{this.billing.country}} autocomplete="country-name" {{on "input" (fn this.updateBilling "country")}} />
+                  <input autocomplete="country-name" required value={{this.billing.country}} {{on "input" (fn this.updateBilling "country")}} />
                 </label>
                 <label>
                   {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.postal_code"}}
-                  <input value={{this.billing.zip_code}} autocomplete="postal-code" {{on "input" (fn this.updateBilling "zip_code")}} />
+                  <input autocomplete="postal-code" value={{this.billing.zip_code}} {{on "input" (fn this.updateBilling "zip_code")}} />
                 </label>
                 {{#if this.requiresIdentity}}
                   <label>
                     {{i18n "discourse_cosmetics_store.storefront.orb_checkout.billing.identity_number"}}
-                    <input required inputmode="numeric" maxlength="20" value={{this.billing.identity_number}} autocomplete="off" {{on "input" (fn this.updateBilling "identity_number")}} />
+                    <input autocomplete="off" inputmode="numeric" maxlength="20" required value={{this.billing.identity_number}} {{on "input" (fn this.updateBilling "identity_number")}} />
                   </label>
                 {{/if}}
               </fieldset>
@@ -268,13 +268,13 @@ export default class CosmeticsStoreOrbPurchases extends Component {
             <DButton
               class="cstore-buy"
               data-testid="payment-submit"
-              @type="submit"
               @disabled={{this.busy}}
               @label={{if
                 this.busy
                 "discourse_cosmetics_store.storefront.orb_checkout.preparing"
                 "discourse_cosmetics_store.storefront.orb_checkout.continue_to_payment"
               }}
+              @type="submit"
             />
           </form>
         </:body>

@@ -117,13 +117,13 @@ export default class CosmeticsStoreWalletsAdmin extends Component {
           >
             <:content>
               <p>{{i18n "discourse_cosmetics_store.admin.wallet.lookup_help"}}</p>
-              <Form @onSubmit={{this.findWallet}} @data={{this.searchData}} as |form|>
+              <Form @data={{this.searchData}} @onSubmit={{this.findWallet}} as |form|>
                 <form.Field
+                  @format="large"
                   @name="username"
                   @title={{i18n "discourse_cosmetics_store.admin.wallet.username"}}
-                  @validation="required"
-                  @format="large"
                   @type="input"
+                  @validation="required"
                   as |field|
                 >
                   <field.Control
@@ -132,8 +132,8 @@ export default class CosmeticsStoreWalletsAdmin extends Component {
                   />
                 </form.Field>
                 <form.Submit
-                  @label="discourse_cosmetics_store.admin.wallet.lookup_action"
                   @disabled={{this.searching}}
+                  @label="discourse_cosmetics_store.admin.wallet.lookup_action"
                 />
               </Form>
             </:content>
@@ -144,7 +144,7 @@ export default class CosmeticsStoreWalletsAdmin extends Component {
       {{#if this.walletResult}}
         <div class="cstore-wallet-card">
           <header>
-            <img src={{this.walletResult.user.avatar_url}} alt="" />
+            <img alt="" src={{this.walletResult.user.avatar_url}} />
             <div>
               <strong>{{this.walletResult.user.name}}</strong>
               <span>@{{this.walletResult.user.username}}</span>
@@ -188,26 +188,26 @@ export default class CosmeticsStoreWalletsAdmin extends Component {
                   <p>{{i18n "discourse_cosmetics_store.admin.wallet.adjust_help"}}</p>
                   <Form
                     @commitOnSubmit={{false}}
-                    @onSubmit={{this.adjustWallet}}
-                    @onRegisterApi={{this.registerAdjustmentForm}}
                     @data={{this.adjustmentData}}
+                    @onRegisterApi={{this.registerAdjustmentForm}}
+                    @onSubmit={{this.adjustWallet}}
                     as |form|
                   >
                     <form.Field
                       @name="amount"
                       @title={{i18n "discourse_cosmetics_store.admin.wallet.amount"}}
-                      @validation="required"
                       @type="input-number"
+                      @validation="required"
                       as |field|
                     >
                       <field.Control step="1" />
                     </form.Field>
                     <form.Field
+                      @format="large"
                       @name="reason"
                       @title={{i18n "discourse_cosmetics_store.admin.wallet.reason"}}
-                      @validation="required"
-                      @format="large"
                       @type="input"
+                      @validation="required"
                       as |field|
                     >
                       <field.Control
@@ -216,8 +216,8 @@ export default class CosmeticsStoreWalletsAdmin extends Component {
                       />
                     </form.Field>
                     <form.Submit
-                      @label="discourse_cosmetics_store.admin.wallet.adjust_action"
                       @disabled={{this.adjusting}}
+                      @label="discourse_cosmetics_store.admin.wallet.adjust_action"
                     />
                   </Form>
                 </:content>

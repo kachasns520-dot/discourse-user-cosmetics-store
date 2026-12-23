@@ -1,19 +1,18 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
-import { action } from "@ember/object";
-import { htmlSafe } from "@ember/template";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
+import { trustHTML } from "@ember/template";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import { prefersReducedMotion } from "../lib/cosmetics-store-motion";
+import { prefersReducedMotion } from "../lib/cosmetics-store-motion.js";
 import CosmeticsStoreProfileEffectLayers, {
   profileEffectGeometry,
-} from "./cosmetics-store-profile-effect-layers";
+} from "./cosmetics-store-profile-effect-layers.gjs";
 
 const SLOT_KINDS = [
   "avatar_frame",
@@ -106,7 +105,7 @@ export default class CosmeticsStorePreviewStudio extends Component {
   get nameplateStyle() {
     const item = this.nameplate;
     if (!item) {
-      return htmlSafe("");
+      return trustHTML("");
     }
 
     const styles = [];
@@ -121,7 +120,7 @@ export default class CosmeticsStorePreviewStudio extends Component {
       styles.push(`box-shadow:0 0 18px ${item.glow_color}`);
     }
 
-    return htmlSafe(styles.join(";"));
+    return trustHTML(styles.join(";"));
   }
 
   get effectStageStyle() {
@@ -129,7 +128,7 @@ export default class CosmeticsStorePreviewStudio extends Component {
     const stageMaxWidth =
       PREVIEW_CARD_WIDTH_REM * (geometry.stageWidth / geometry.innerWidth);
 
-    return htmlSafe(
+    return trustHTML(
       `--cstore-preview-stage-ratio:${geometry.stageWidth} / ${geometry.stageHeight};` +
         `--cstore-preview-stage-max-width:${stageMaxWidth}rem;` +
         `--cstore-preview-card-left:${(geometry.overflowHorizontal / geometry.stageWidth) * 100}%;` +
@@ -154,10 +153,10 @@ export default class CosmeticsStorePreviewStudio extends Component {
   get cardDecorationStyle() {
     const item = this.cardDecoration;
     if (!item?.gradient_from || !item?.gradient_to) {
-      return htmlSafe("");
+      return trustHTML("");
     }
 
-    return htmlSafe(
+    return trustHTML(
       `background:linear-gradient(135deg,${item.gradient_from},${item.gradient_to})`
     );
   }
@@ -256,35 +255,35 @@ export default class CosmeticsStorePreviewStudio extends Component {
 
       <div class="cstore-preview-studio__layout">
         <section
-          class="cstore-preview-studio__controls"
           aria-label={{i18n "discourse_cosmetics_store.preview.controls_label"}}
+          class="cstore-preview-studio__controls"
         >
           {{#each this.slotRows as |slot|}}
             <fieldset class="cstore-preview-slot" data-slot-kind={{slot.kind}}>
               <legend>{{slot.label}}</legend>
               <div class="cstore-preview-slot__options">
                 <button
-                  type="button"
-                  class="cstore-preview-choice {{if (eq slot.selectedId null) 'is-selected'}}"
                   aria-pressed={{eq slot.selectedId null}}
+                  class="cstore-preview-choice {{if (eq slot.selectedId null) 'is-selected'}}"
                   data-testid="preview-none-{{slot.kind}}"
+                  type="button"
                   {{on "click" (fn this.selectItemForSlot slot.kind null)}}
                 >
-                  <span class="cstore-preview-choice__thumb is-empty" aria-hidden="true">×</span>
+                  <span aria-hidden="true" class="cstore-preview-choice__thumb is-empty">×</span>
                   <span>{{i18n "discourse_cosmetics_store.preview.none"}}</span>
                 </button>
 
                 {{#each slot.options as |item|}}
                   <button
-                    type="button"
-                    class="cstore-preview-choice {{if item.selected 'is-selected'}}"
                     aria-pressed={{item.selected}}
+                    class="cstore-preview-choice {{if item.selected 'is-selected'}}"
                     data-item-id={{item.id}}
+                    type="button"
                     {{on "click" (fn this.selectItemForSlot slot.kind item.id)}}
                   >
                     <span class="cstore-preview-choice__thumb">
                       {{#if item.showThumbnailImage}}
-                        <img src={{item.image_url}} alt="" loading="lazy" />
+                        <img alt="" loading="lazy" src={{item.image_url}} />
                       {{else}}
                         {{dIcon "palette"}}
                       {{/if}}
@@ -321,8 +320,8 @@ export default class CosmeticsStorePreviewStudio extends Component {
 
           <div
             class="cstore-preview-studio__effect-stage"
-            style={{this.effectStageStyle}}
             data-testid="preview-effect-stage"
+            style={{this.effectStageStyle}}
           >
             <div class="cstore-preview-studio__effect-wrap">
               {{#if this.profileEffect}}
@@ -336,41 +335,41 @@ export default class CosmeticsStorePreviewStudio extends Component {
                 {{#if this.cardDecoration}}
                   {{#if this.showCardDecorationImage}}
                     <img
-                      class="cstore-preview-studio-card__decoration"
-                      src={{this.cardDecoration.image_url}}
                       alt=""
                       aria-hidden="true"
+                      class="cstore-preview-studio-card__decoration"
+                      src={{this.cardDecoration.image_url}}
                     />
                   {{else if this.hasCardDecorationGradient}}
                     <div
+                      aria-hidden="true"
                       class="cstore-preview-studio-card__decoration-gradient"
                       style={{this.cardDecorationStyle}}
-                      aria-hidden="true"
                     ></div>
                   {{/if}}
                 {{/if}}
 
-                <div class="cstore-preview-studio-card__cover" aria-hidden="true"></div>
+                <div aria-hidden="true" class="cstore-preview-studio-card__cover"></div>
                 <div class="cstore-preview-studio-card__body">
                   <div class="cstore-preview-studio-avatar">
                     {{#if this.avatarUrl}}
                       <img
+                        alt={{@viewer.username}}
                         class="cstore-preview-studio-avatar__photo"
                         src={{this.avatarUrl}}
-                        alt={{@viewer.username}}
                       />
                     {{else}}
-                      <span class="cstore-preview-studio-avatar__fallback" aria-hidden="true">
+                      <span aria-hidden="true" class="cstore-preview-studio-avatar__fallback">
                         {{dIcon "image"}}
                       </span>
                     {{/if}}
 
                     {{#if this.avatarFrame.image_url}}
                       <img
-                        class="cstore-preview-studio-avatar__frame"
-                        src={{this.avatarFrame.image_url}}
                         alt=""
                         aria-hidden="true"
+                        class="cstore-preview-studio-avatar__frame"
+                        src={{this.avatarFrame.image_url}}
                       />
                     {{/if}}
                   </div>
@@ -385,10 +384,10 @@ export default class CosmeticsStorePreviewStudio extends Component {
                       >
                         {{#if this.nameplate.image_url}}
                           <img
-                            class="cstore-preview-studio-nameplate__image"
-                            src={{this.nameplate.image_url}}
                             alt=""
                             aria-hidden="true"
+                            class="cstore-preview-studio-nameplate__image"
+                            src={{this.nameplate.image_url}}
                           />
                         {{/if}}
                         <span class="cstore-preview-studio-nameplate__label">

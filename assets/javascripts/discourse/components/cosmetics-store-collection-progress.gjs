@@ -53,8 +53,8 @@ export default class CosmeticsStoreCollectionProgress extends Component {
                   <p>{{collection.owned_label}}</p>
                   <progress
                     class="cstore-progress"
-                    value={{collection.directly_owned_item_count}}
                     max={{collection.item_count}}
+                    value={{collection.directly_owned_item_count}}
                   ></progress>
                   <small>{{collection.directly_owned_item_count}} / {{collection.item_count}}</small>
                 </div>
@@ -62,8 +62,8 @@ export default class CosmeticsStoreCollectionProgress extends Component {
                   <p>{{collection.unlocked_label}}</p>
                   <progress
                     class="cstore-progress"
-                    value={{collection.unlocked_item_count}}
                     max={{collection.item_count}}
+                    value={{collection.unlocked_item_count}}
                   ></progress>
                   <small>{{collection.unlocked_item_count}} / {{collection.item_count}}</small>
                 </div>

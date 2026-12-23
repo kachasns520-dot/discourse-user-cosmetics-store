@@ -1,19 +1,18 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq } from "discourse/truth-helpers";
 import dCloseOnClickOutside from "discourse/ui-kit/modifiers/d-close-on-click-outside";
 import I18n, { i18n } from "discourse-i18n";
-import { availabilityMatches } from "../lib/cosmetics-store-availability";
-import CosmeticsStoreDialog from "./cosmetics-store-dialog";
-import CosmeticsStoreOrbPurchases from "./cosmetics-store-orb-purchases";
-import CosmeticsStorePreview from "./cosmetics-store-preview";
-import CosmeticsStoreProductCard from "./cosmetics-store-product-card";
+import { availabilityMatches } from "../lib/cosmetics-store-availability.js";
+import CosmeticsStoreDialog from "./cosmetics-store-dialog.gjs";
+import CosmeticsStoreOrbPurchases from "./cosmetics-store-orb-purchases.gjs";
+import CosmeticsStorePreview from "./cosmetics-store-preview.gjs";
+import CosmeticsStoreProductCard from "./cosmetics-store-product-card.gjs";
 
 const KIND_FOR_ROUTE = {
   "avatar-frames": "avatar_frame",
@@ -37,7 +36,8 @@ export default class CosmeticsStore extends Component {
 
   @tracked products = this.args.model?.products ?? [];
   @tracked missions = this.args.model?.missions ?? [];
-  @tracked wallet = this.args.model?.wallet ?? {
+  @tracked
+  wallet = this.args.model?.wallet ?? {
     balance: 0,
     debt: 0,
     lifetime_earned: 0,
@@ -551,16 +551,16 @@ export default class CosmeticsStore extends Component {
             {{dCloseOnClickOutside this.closeBrowseMenu}}
           >
             <button
+              aria-expanded={{this.browseMenuOpen}}
+              aria-haspopup="true"
               class={{if (eq this.activeTab "browse") "is-active"}}
               type="button"
-              aria-haspopup="true"
-              aria-expanded={{this.browseMenuOpen}}
               {{on "click" this.toggleBrowseMenu}}
             >
               {{i18n "discourse_cosmetics_store.storefront.nav.browse"}}
               <span>⌄</span>
             </button>
-            <div class="cstore-nav__dropdown" role="menu">
+            <div class="cstore-nav__dropdown">
               <button type="button" {{on "click" (fn this.navigateTo "browse")}}>
                 {{i18n "discourse_cosmetics_store.storefront.nav.browse_all"}}
               </button>
@@ -607,10 +607,10 @@ export default class CosmeticsStore extends Component {
           <label>
             <span aria-hidden="true">⌕</span>
             <input
+              placeholder={{i18n "discourse_cosmetics_store.storefront.nav.search_placeholder"}}
               value={{this.search}}
               {{on "focus" this.openSearch}}
               {{on "input" this.updateSearch}}
-              placeholder={{i18n "discourse_cosmetics_store.storefront.nav.search_placeholder"}}
             />
           </label>
           <button
@@ -632,7 +632,7 @@ export default class CosmeticsStore extends Component {
           {{#if this.heroProduct as |hero|}}
             <section class="cstore-hero">
               {{#if hero.hero_image_url}}
-                <img class="cstore-hero__art" src={{hero.hero_image_url}} alt="" />
+                <img alt="" class="cstore-hero__art" src={{hero.hero_image_url}} />
               {{/if}}
               <div class="cstore-hero__shade"></div>
               <div class="cstore-hero__copy">
@@ -646,7 +646,7 @@ export default class CosmeticsStore extends Component {
                 </button>
               </div>
               <div class="cstore-hero__preview">
-                <CosmeticsStorePreview @product={{hero}} @previewUser={{this.previewUser}} />
+                <CosmeticsStorePreview @previewUser={{this.previewUser}} @product={{hero}} />
               </div>
             </section>
           {{else}}
@@ -672,14 +672,14 @@ export default class CosmeticsStore extends Component {
               <div class="cstore-grid cstore-grid--featured">
                 {{#each this.featuredCards as |product|}}
                   <CosmeticsStoreProductCard
-                    @product={{product}}
-                    @previewUser={{this.previewUser}}
                     @currencySymbol={{this.settings.currency_symbol}}
                     @favoritesEnabled={{this.viewer.favorites_enabled}}
                     @hoverPreview={{this.settings.hover_preview}}
-                    @onOpen={{this.openProduct}}
-                    @onGift={{this.openGift}}
                     @onFavorite={{this.toggleFavorite}}
+                    @onGift={{this.openGift}}
+                    @onOpen={{this.openProduct}}
+                    @previewUser={{this.previewUser}}
+                    @product={{product}}
                   />
                 {{/each}}
               </div>
@@ -699,14 +699,14 @@ export default class CosmeticsStore extends Component {
               <div class="cstore-grid cstore-grid--wide">
                 {{#each this.bundleProducts as |product|}}
                   <CosmeticsStoreProductCard
-                    @product={{product}}
-                    @previewUser={{this.previewUser}}
                     @currencySymbol={{this.settings.currency_symbol}}
                     @favoritesEnabled={{this.viewer.favorites_enabled}}
                     @hoverPreview={{this.settings.hover_preview}}
-                    @onOpen={{this.openProduct}}
-                    @onGift={{this.openGift}}
                     @onFavorite={{this.toggleFavorite}}
+                    @onGift={{this.openGift}}
+                    @onOpen={{this.openProduct}}
+                    @previewUser={{this.previewUser}}
+                    @product={{product}}
                   />
                 {{/each}}
               </div>
@@ -730,14 +730,14 @@ export default class CosmeticsStore extends Component {
               <div class="cstore-grid">
                 {{#each this.profileEffectProducts as |product|}}
                   <CosmeticsStoreProductCard
-                    @product={{product}}
-                    @previewUser={{this.previewUser}}
                     @currencySymbol={{this.settings.currency_symbol}}
                     @favoritesEnabled={{this.viewer.favorites_enabled}}
                     @hoverPreview={{this.settings.hover_preview}}
-                    @onOpen={{this.openProduct}}
-                    @onGift={{this.openGift}}
                     @onFavorite={{this.toggleFavorite}}
+                    @onGift={{this.openGift}}
+                    @onOpen={{this.openProduct}}
+                    @previewUser={{this.previewUser}}
+                    @product={{product}}
                   />
                 {{/each}}
               </div>
@@ -757,14 +757,14 @@ export default class CosmeticsStore extends Component {
               <div class="cstore-grid">
                 {{#each this.popularProducts as |product|}}
                   <CosmeticsStoreProductCard
-                    @product={{product}}
-                    @previewUser={{this.previewUser}}
                     @currencySymbol={{this.settings.currency_symbol}}
                     @favoritesEnabled={{this.viewer.favorites_enabled}}
                     @hoverPreview={{this.settings.hover_preview}}
-                    @onOpen={{this.openProduct}}
-                    @onGift={{this.openGift}}
                     @onFavorite={{this.toggleFavorite}}
+                    @onGift={{this.openGift}}
+                    @onOpen={{this.openProduct}}
+                    @previewUser={{this.previewUser}}
+                    @product={{product}}
                   />
                 {{/each}}
               </div>
@@ -775,11 +775,11 @@ export default class CosmeticsStore extends Component {
         <main class="cstore-browse">
           <aside class="cstore-filters {{if this.filtersOpen 'is-open'}}">
             <button
-              class="cstore-filter-toggle"
-              type="button"
-              data-testid="browse-filter-toggle"
-              aria-expanded={{this.filtersOpen}}
               aria-controls="cstore-browse-filter-body"
+              aria-expanded={{this.filtersOpen}}
+              class="cstore-filter-toggle"
+              data-testid="browse-filter-toggle"
+              type="button"
               {{on "click" this.toggleFilters}}
             >
               <span>
@@ -791,9 +791,9 @@ export default class CosmeticsStore extends Component {
                   }}</small>
                 {{/if}}
               </span>
-              <span class="cstore-filter-toggle__chevron" aria-hidden="true">⌄</span>
+              <span aria-hidden="true" class="cstore-filter-toggle__chevron">⌄</span>
             </button>
-            <div id="cstore-browse-filter-body" class="cstore-filters__body">
+            <div class="cstore-filters__body" id="cstore-browse-filter-body">
               <div>
                 <p class="cstore-eyebrow">
                   {{i18n "discourse_cosmetics_store.storefront.browse.catalog_eyebrow"}}
@@ -803,9 +803,9 @@ export default class CosmeticsStore extends Component {
               <label>
                 {{i18n "discourse_cosmetics_store.storefront.browse.search"}}
                 <input
+                  placeholder={{i18n "discourse_cosmetics_store.storefront.browse.search_placeholder"}}
                   value={{this.search}}
                   {{on "input" this.updateSearch}}
-                  placeholder={{i18n "discourse_cosmetics_store.storefront.browse.search_placeholder"}}
                 />
               </label>
               <label>
@@ -854,16 +854,16 @@ export default class CosmeticsStore extends Component {
               </label>
               <label class="cstore-check">
                 <input
-                  type="checkbox"
                   checked={{this.onlyAffordable}}
+                  type="checkbox"
                   {{on "change" this.toggleAffordable}}
                 />
                 <span>{{i18n "discourse_cosmetics_store.storefront.browse.affordable_only"}}</span>
               </label>
               <label class="cstore-check">
                 <input
-                  type="checkbox"
                   checked={{this.onlyOwned}}
+                  type="checkbox"
                   {{on "change" this.toggleOwned}}
                 />
                 <span>{{i18n "discourse_cosmetics_store.storefront.browse.owned_only"}}</span>
@@ -900,14 +900,14 @@ export default class CosmeticsStore extends Component {
               <div class="cstore-grid">
                 {{#each this.browseProducts as |product|}}
                   <CosmeticsStoreProductCard
-                    @product={{product}}
-                    @previewUser={{this.previewUser}}
                     @currencySymbol={{this.settings.currency_symbol}}
                     @favoritesEnabled={{this.viewer.favorites_enabled}}
                     @hoverPreview={{this.settings.hover_preview}}
-                    @onOpen={{this.openProduct}}
-                    @onGift={{this.openGift}}
                     @onFavorite={{this.toggleFavorite}}
+                    @onGift={{this.openGift}}
+                    @onOpen={{this.openProduct}}
+                    @previewUser={{this.previewUser}}
+                    @product={{product}}
                   />
                 {{/each}}
               </div>
@@ -959,8 +959,8 @@ export default class CosmeticsStore extends Component {
           </section>
           <CosmeticsStoreOrbPurchases
             @packages={{this.orbPackages}}
-            @providers={{this.paymentProviders}}
             @payments={{this.payments}}
+            @providers={{this.paymentProviders}}
             @settings={{this.settings}}
             @viewer={{this.viewer}}
           />
@@ -984,16 +984,16 @@ export default class CosmeticsStore extends Component {
                         <p>{{mission.description}}</p>
                         <progress
                           class="cstore-progress"
-                          value={{mission.progress}}
                           max={{mission.target}}
+                          value={{mission.progress}}
                         ></progress>
                         <small>{{mission.progress}} / {{mission.target}}</small>
                       </div>
                       <div class="cstore-mission__reward">
                         <b>+{{mission.reward}} {{this.settings.currency_symbol}}</b>
                         <button
-                          type="button"
                           disabled={{if mission.complete mission.claimed true}}
+                          type="button"
                           {{on "click" (fn this.claimMission mission)}}
                         >
                           {{if
@@ -1071,7 +1071,7 @@ export default class CosmeticsStore extends Component {
           {{#if this.activeCollection}}
             <section class="cstore-collection-hero">
               {{#if this.activeCollection.image_url}}
-                <img src={{this.activeCollection.image_url}} alt="" />
+                <img alt="" src={{this.activeCollection.image_url}} />
               {{/if}}
               <div>
                 <button type="button" {{on "click" (fn this.navigateTo "collections")}}>
@@ -1091,14 +1091,14 @@ export default class CosmeticsStore extends Component {
               <div class="cstore-grid">
                 {{#each this.collectionProducts as |product|}}
                   <CosmeticsStoreProductCard
-                    @product={{product}}
-                    @previewUser={{this.previewUser}}
                     @currencySymbol={{this.settings.currency_symbol}}
                     @favoritesEnabled={{this.viewer.favorites_enabled}}
                     @hoverPreview={{this.settings.hover_preview}}
-                    @onOpen={{this.openProduct}}
-                    @onGift={{this.openGift}}
                     @onFavorite={{this.toggleFavorite}}
+                    @onGift={{this.openGift}}
+                    @onOpen={{this.openProduct}}
+                    @previewUser={{this.previewUser}}
+                    @product={{product}}
                   />
                 {{/each}}
               </div>
@@ -1121,7 +1121,7 @@ export default class CosmeticsStore extends Component {
                     {{on "click" (fn this.navigateTo "collection" collection.slug)}}
                   >
                     {{#if collection.image_url}}
-                      <img src={{collection.image_url}} alt="" loading="lazy" />
+                      <img alt="" loading="lazy" src={{collection.image_url}} />
                     {{/if}}
                     <span>
                       <small>{{i18n "discourse_cosmetics_store.storefront.collections.card_eyebrow"}}</small>
@@ -1156,14 +1156,14 @@ export default class CosmeticsStore extends Component {
             <div class="cstore-grid">
               {{#each this.favoriteProducts as |product|}}
                 <CosmeticsStoreProductCard
-                  @product={{product}}
-                  @previewUser={{this.previewUser}}
                   @currencySymbol={{this.settings.currency_symbol}}
                   @favoritesEnabled={{this.viewer.favorites_enabled}}
                   @hoverPreview={{this.settings.hover_preview}}
-                  @onOpen={{this.openProduct}}
-                  @onGift={{this.openGift}}
                   @onFavorite={{this.toggleFavorite}}
+                  @onGift={{this.openGift}}
+                  @onOpen={{this.openProduct}}
+                  @previewUser={{this.previewUser}}
+                  @product={{product}}
                 />
               {{/each}}
             </div>
@@ -1181,16 +1181,16 @@ export default class CosmeticsStore extends Component {
 
       {{#if this.selectedProduct}}
         <CosmeticsStoreDialog
-          @product={{this.selectedProduct}}
-          @settings={{this.settings}}
-          @viewer={{this.viewer}}
           @balance={{this.wallet.balance}}
           @busy={{eq this.busyProductId this.selectedProduct.id}}
           @giftBusy={{eq this.busyGiftProductId this.selectedProduct.id}}
-          @startGift={{eq this.giftProductId this.selectedProduct.id}}
           @onClose={{this.closeProduct}}
-          @onPurchase={{this.purchase}}
           @onGift={{this.gift}}
+          @onPurchase={{this.purchase}}
+          @product={{this.selectedProduct}}
+          @settings={{this.settings}}
+          @startGift={{eq this.giftProductId this.selectedProduct.id}}
+          @viewer={{this.viewer}}
         />
       {{/if}}
     </div>

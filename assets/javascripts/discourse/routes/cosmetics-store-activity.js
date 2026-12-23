@@ -1,5 +1,5 @@
 import { ajax } from "discourse/lib/ajax";
-import CosmeticsStoreBaseRoute from "./cosmetics-store-base";
+import CosmeticsStoreBaseRoute from "./cosmetics-store-base.js";
 
 export default class CosmeticsStoreActivityRoute extends CosmeticsStoreBaseRoute {
   storeTab = "activity";

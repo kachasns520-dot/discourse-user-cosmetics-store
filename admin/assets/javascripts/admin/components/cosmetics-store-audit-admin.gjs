@@ -51,16 +51,6 @@ export default class CosmeticsStoreAuditAdmin extends Component {
     return this.args.entries ?? [];
   }
 
-  actionLabel(actionName) {
-    const key = ACTION_KEYS[actionName];
-    return key ? i18n(`${AUDIT_LOCALE}.actions.${key}`) : actionName;
-  }
-
-  detailLabel(key) {
-    const localeKey = DETAIL_KEYS[key];
-    return localeKey ? i18n(`${AUDIT_LOCALE}.details.${localeKey}`) : key;
-  }
-
   get rows() {
     return this.entries.map((entry) => {
       const actionLabel = this.actionLabel(entry.action);
@@ -96,8 +86,18 @@ export default class CosmeticsStoreAuditAdmin extends Component {
     ];
   }
 
+  actionLabel(actionName) {
+    const key = ACTION_KEYS[actionName];
+    return key ? i18n(`${AUDIT_LOCALE}.actions.${key}`) : actionName;
+  }
+
+  detailLabel(key) {
+    const localeKey = DETAIL_KEYS[key];
+    return localeKey ? i18n(`${AUDIT_LOCALE}.details.${localeKey}`) : key;
+  }
+
   <template>
-    <section class="cstore-audit" aria-labelledby="cstore-audit-title">
+    <section aria-labelledby="cstore-audit-title" class="cstore-audit">
       <div class="cstore-audit__heading">
         <div>
           <p>{{i18n "discourse_cosmetics_store.admin.audit.eyebrow"}}</p>
@@ -116,7 +116,6 @@ export default class CosmeticsStoreAuditAdmin extends Component {
 
       <DFilterControls
         @array={{this.rows}}
-        @searchableProps={{this.searchableProps}}
         @dropdownOptions={{this.actionOptions}}
         @inputPlaceholder={{i18n
           "discourse_cosmetics_store.admin.audit.search_placeholder"
@@ -124,6 +123,7 @@ export default class CosmeticsStoreAuditAdmin extends Component {
         @noResultsMessage={{i18n
           "discourse_cosmetics_store.admin.audit.empty"
         }}
+        @searchableProps={{this.searchableProps}}
       >
         <:content as |rows|>
           {{#if rows.length}}

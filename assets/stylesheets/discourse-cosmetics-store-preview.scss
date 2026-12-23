@@ -418,7 +418,7 @@
   }
 }
 
-@media (max-width: 850px) {
+@media (width <= 850px) {
   .cstore-preview-studio {
     &__layout {
       grid-template-columns: 1fr;
@@ -431,7 +431,7 @@
   }
 }
 
-@media (max-width: 550px) {
+@media (width <= 550px) {
   .cstore-preview-studio {
     padding-block-start: 0.5rem;
 

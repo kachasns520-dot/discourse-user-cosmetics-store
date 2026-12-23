@@ -1,7 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -159,7 +158,7 @@ export default class CosmeticsStoreActivity extends Component {
             </div>
           </div>
 
-          <section class="cstore-activity__wallet" aria-label={{i18n "discourse_cosmetics_store.activity.wallet_label"}}>
+          <section aria-label={{i18n "discourse_cosmetics_store.activity.wallet_label"}} class="cstore-activity__wallet">
             <div>
               <span>{{i18n "discourse_cosmetics_store.activity.balance"}}</span>
               <strong data-testid="activity-balance">{{this.wallet.balance}}</strong>
@@ -187,7 +186,7 @@ export default class CosmeticsStoreActivity extends Component {
             <span><strong>{{this.stats.orb_events}}</strong>{{i18n "discourse_cosmetics_store.activity.stats.orb_events"}}</span>
           </section>
 
-          <div class="cstore-activity__filters" role="group" aria-label={{i18n "discourse_cosmetics_store.activity.filters.label"}}>
+          <div aria-label={{i18n "discourse_cosmetics_store.activity.filters.label"}} class="cstore-activity__filters" role="group">
             <DButton
               class={{if (eq this.filter "all") "btn-primary" "btn-default"}}
               data-testid="activity-filter-all"
@@ -226,7 +225,7 @@ export default class CosmeticsStoreActivity extends Component {
             <div class="cstore-activity__timeline">
               {{#each this.visibleEvents as |event|}}
                 <article class="cstore-activity__event" data-event-kind={{event.kind}}>
-                  <span class="cstore-activity__icon" aria-hidden="true">
+                  <span aria-hidden="true" class="cstore-activity__icon">
                     {{dIcon event.icon}}
                   </span>
 
@@ -245,7 +244,7 @@ export default class CosmeticsStoreActivity extends Component {
                     {{#if event.product}}
                       <div class="cstore-activity__product">
                         {{#if event.product.card_image_url}}
-                          <img src={{event.product.card_image_url}} alt="" loading="lazy" />
+                          <img alt="" loading="lazy" src={{event.product.card_image_url}} />
                         {{/if}}
                         <span>
                           {{#if event.product.rarity_label}}

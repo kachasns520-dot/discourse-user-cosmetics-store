@@ -65,7 +65,7 @@
   opacity: 0.5;
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .cstore-product__open > .cstore-product__availability-badge {
     top: 0.55rem;
     left: 0.55rem;

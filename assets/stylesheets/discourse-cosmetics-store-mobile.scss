@@ -1,7 +1,6 @@
 // Final responsive storefront hardening.
 // Loaded after the base/native/polish and feature-specific styles so this layer
 // establishes one overflow-safe visual hierarchy across desktop and mobile.
-
 .cstore-shell {
   --cstore-page-radius: 18px;
   --cstore-card-radius: 14px;
@@ -10,7 +9,6 @@
   --cstore-page-surface: color-mix(in srgb, var(--secondary) 96%, var(--primary));
   --cstore-page-surface-soft: color-mix(in srgb, var(--primary) 4%, var(--secondary));
   --cstore-page-surface-raised: color-mix(in srgb, var(--primary) 7%, var(--secondary));
-
   min-width: 0;
 
   *,

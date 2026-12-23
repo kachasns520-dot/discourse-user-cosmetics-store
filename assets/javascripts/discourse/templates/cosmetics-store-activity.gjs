@@ -1,4 +1,4 @@
-import CosmeticsStoreActivity from "../components/cosmetics-store-activity";
+import CosmeticsStoreActivity from "../components/cosmetics-store-activity.gjs";
 
 <template>
   <CosmeticsStoreActivity

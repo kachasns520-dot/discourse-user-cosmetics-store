@@ -3,11 +3,10 @@ import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
+import AdminConfigAreaEmptyList from "discourse/admin/components/admin-config-area-empty-list";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import AdminConfigAreaEmptyList from "discourse/admin/components/admin-config-area-empty-list";
 import DButton from "discourse/ui-kit/d-button";
-import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 
 const ADMIN_API_BASE = "/admin/plugins/user-cosmetics-store";
@@ -104,9 +103,9 @@ export default class CosmeticsStoreProductsAdmin extends Component {
                     <div class="d-table__cell-actions">
                       <DButton
                         class="btn-default btn-small"
+                        @label="discourse_cosmetics_store.admin.product.edit_action"
                         @route={{EDIT_ROUTE}}
                         @routeModels={{product.id}}
-                        @label="discourse_cosmetics_store.admin.product.edit_action"
                       />
                       <DButton
                         class="btn-transparent --danger btn-small"
@@ -123,9 +122,9 @@ export default class CosmeticsStoreProductsAdmin extends Component {
         </div>
       {{else}}
         <AdminConfigAreaEmptyList
-          @emptyLabel="discourse_cosmetics_store.admin.product.empty"
           @ctaLabel="discourse_cosmetics_store.admin.product.add"
           @ctaRoute={{NEW_ROUTE}}
+          @emptyLabel="discourse_cosmetics_store.admin.product.empty"
         />
       {{/if}}
     </section>

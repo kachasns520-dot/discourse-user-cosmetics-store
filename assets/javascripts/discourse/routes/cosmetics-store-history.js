@@ -1,4 +1,4 @@
-import CosmeticsStoreBaseRoute from "./cosmetics-store-base";
+import CosmeticsStoreBaseRoute from "./cosmetics-store-base.js";
 
 export default class CosmeticsStoreHistoryRoute extends CosmeticsStoreBaseRoute {
   redirect() {

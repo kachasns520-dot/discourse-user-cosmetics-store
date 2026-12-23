@@ -1,4 +1,4 @@
-import CosmeticsStore from "../components/cosmetics-store";
+import CosmeticsStore from "../components/cosmetics-store.gjs";
 
 <template>
   <CosmeticsStore @model={{@model}} />

@@ -28,6 +28,16 @@ export default class CosmeticsStoreHealthAdmin extends Component {
     return i18n(`${HEALTH_LOCALE}.overall.${key}`);
   }
 
+  get rows() {
+    return (this.health.checks ?? []).map((check) => ({
+      ...check,
+      label: this.checkLabel(check),
+      description: this.checkDescription(check),
+      valueLabel: this.valueLabel(check),
+      statusLabel: this.checkStatusLabel(check.status),
+    }));
+  }
+
   checkLabel(check) {
     const key = CHECK_KEYS[check.id];
     return key ? i18n(`${HEALTH_LOCALE}.checks.${key}.label`) : check.id;
@@ -43,16 +53,6 @@ export default class CosmeticsStoreHealthAdmin extends Component {
       ? status
       : "unknown";
     return i18n(`${HEALTH_LOCALE}.check_status.${key}`);
-  }
-
-  get rows() {
-    return (this.health.checks ?? []).map((check) => ({
-      ...check,
-      label: this.checkLabel(check),
-      description: this.checkDescription(check),
-      valueLabel: this.valueLabel(check),
-      statusLabel: this.checkStatusLabel(check.status),
-    }));
   }
 
   valueLabel(check) {
@@ -107,8 +107,8 @@ export default class CosmeticsStoreHealthAdmin extends Component {
 
   <template>
     <section
-      class="cstore-health cstore-health--{{this.health.status}}"
       aria-labelledby="cstore-health-title"
+      class="cstore-health cstore-health--{{this.health.status}}"
     >
       <div class="cstore-health__heading">
         <div>
