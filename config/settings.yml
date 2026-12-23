@@ -39,15 +39,15 @@ plugins:
     client: true
 
   discourse_cosmetics_store_editor_title:
-    default: "Editörün Seçtikleri"
+    default: "Editor's Picks"
     client: true
 
   discourse_cosmetics_store_hero_title:
-    default: "Tarzını Orbs ile tamamla"
+    default: "Complete your look with Orbs"
     client: true
 
   discourse_cosmetics_store_hero_subtitle:
-    default: "Görevleri tamamla, Orbs kazan ve topluluğa özel kozmetikleri aç."
+    default: "Complete missions, earn Orbs, and unlock community cosmetics."
     client: true
 
   discourse_cosmetics_store_payments_enabled:

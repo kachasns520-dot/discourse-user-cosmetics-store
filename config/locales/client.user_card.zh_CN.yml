@@ -1,0 +1,12 @@
+zh_CN:
+  discourse_cosmetics_store:
+    user_card_preview:
+      aria_label: "%{name} 的装扮预览"
+      online: "在线"
+      about: "关于"
+      tagline: "在社区各处展示你的风格。"
+      member_since: "加入时间"
+      member: "社区成员"
+      send_message: "给 @%{username} 发消息"
+      fallback_name: "社区成员"
+      fallback_username: "用户"

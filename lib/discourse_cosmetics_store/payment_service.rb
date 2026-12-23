@@ -22,7 +22,7 @@ module ::DiscourseCosmeticsStore
       raise Unavailable unless orb_package.enabled? && orb_package.provider_enabled?(provider)
 
       adapter_class = PaymentProviders.fetch(provider)
-      raise PaymentProviders::ConfigurationError, "Ödeme sağlayıcısı etkin veya eksiksiz yapılandırılmış değil" unless adapter_class.configured?
+      raise PaymentProviders::ConfigurationError, "Payment provider is not enabled or not fully configured" unless adapter_class.configured?
 
       RateLimiter.new(user, "cosmetics-store-payment", 8, 1.minute).performed!
       @payment = Payment.create!(

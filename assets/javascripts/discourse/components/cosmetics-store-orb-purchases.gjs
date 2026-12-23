@@ -19,7 +19,7 @@ export default class CosmeticsStoreOrbPurchases extends Component {
     address: "",
     phone: "",
     city: "",
-    country: "Türkiye",
+    country: "",
     zip_code: "",
     identity_number: "",
   };

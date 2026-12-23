@@ -1,2 +1,8 @@
 inherit_gem:
   rubocop-discourse: stree-compat.yml
+
+# Standalone ops scripts run as `rails runner` entrypoints, not plugin runtime
+# code, so they define top-level helper methods on purpose.
+Discourse/Plugins/NamespaceMethods:
+  Exclude:
+    - "script/**/*"

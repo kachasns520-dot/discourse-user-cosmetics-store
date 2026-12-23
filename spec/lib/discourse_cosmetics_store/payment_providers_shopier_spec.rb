@@ -34,7 +34,7 @@ RSpec.describe DiscourseCosmeticsStore::PaymentProviders::Shopier do
       described_class.verify_osb!(encoded_result, "0" * 64)
     end.to raise_error(
       DiscourseCosmeticsStore::PaymentProviders::VerificationError,
-      "Shopier OSB özeti geçersiz",
+      "Shopier OSB digest is invalid",
     )
   end
 

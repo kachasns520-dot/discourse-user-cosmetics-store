@@ -69,8 +69,8 @@ module ::DiscourseCosmeticsStore
 
     def raw_body!
       raw = request.raw_post.to_s
-      raise PaymentProviders::VerificationError, "Bildirim gövdesi boş" if raw.blank?
-      raise PaymentProviders::VerificationError, "Bildirim gövdesi çok büyük" if raw.bytesize > MAX_WEBHOOK_BYTES
+      raise PaymentProviders::VerificationError, "Notification body is empty" if raw.blank?
+      raise PaymentProviders::VerificationError, "Notification body is too large" if raw.bytesize > MAX_WEBHOOK_BYTES
 
       raw
     end
@@ -83,7 +83,7 @@ module ::DiscourseCosmeticsStore
       token = session["client_reference_id"].presence || session.dig("metadata", "store_payment_token")
       payment = Payment.find_by!(token: token, provider: "stripe")
       PaymentEventService.process!(provider: "stripe", external_id: event.fetch("id"), raw_body: raw, payment: payment) do
-        raise PaymentFulfillmentService::Mismatch, "Stripe ödemesi tamamlanmamış" unless session["payment_status"] == "paid"
+        raise PaymentFulfillmentService::Mismatch, "Stripe payment was not completed" unless session["payment_status"] == "paid"
         PaymentFulfillmentService.complete!(
           payment: payment,
           provider_payment_id: session["id"],
@@ -108,7 +108,7 @@ module ::DiscourseCosmeticsStore
       payment = Payment.find_by!(provider: "paypal", provider_payment_id: order_id)
       PaymentEventService.process!(provider: "paypal", external_id: event.fetch("id"), raw_body: raw, payment: payment) do
         response = PaymentProviders::Paypal.capture(order_id, payment.token)
-        raise PaymentFulfillmentService::Mismatch, "PayPal capture tamamlanmadı" unless response["status"] == "COMPLETED"
+        raise PaymentFulfillmentService::Mismatch, "PayPal capture was not completed" unless response["status"] == "COMPLETED"
         unit = Array(response["purchase_units"]).first || {}
         amount = unit.dig("payments", "captures", 0, "amount") || {}
         PaymentFulfillmentService.complete!(
@@ -131,7 +131,7 @@ module ::DiscourseCosmeticsStore
 
       unless SiteSetting.discourse_cosmetics_store_payments_enabled &&
                SiteSetting.discourse_cosmetics_store_shopier_enabled
-        raise PaymentProviders::ConfigurationError, "Shopier canlı ödemeleri kapalı"
+        raise PaymentProviders::ConfigurationError, "Shopier live payments are disabled"
       end
 
       order = payload["data"] || payload["order"] || payload
@@ -139,7 +139,7 @@ module ::DiscourseCosmeticsStore
       return if %w[paid completed success].exclude?(status)
 
       order_id = (order["id"] || order["orderId"] || order["order_id"]).to_s
-      raise PaymentProviders::VerificationError, "Shopier sipariş kimliği eksik" if order_id.blank?
+      raise PaymentProviders::VerificationError, "Shopier order id is missing" if order_id.blank?
 
       product_ids =
         Array(order["lineItems"] || order["line_items"]).map do |row|
@@ -161,7 +161,7 @@ module ::DiscourseCosmeticsStore
     def handle_shopier_refund(payload, raw, event_type)
       refund = payload["data"] || payload["refund"] || payload
       unless refund.is_a?(Hash)
-        raise PaymentProviders::VerificationError, "Shopier iade bildirimi geçersiz"
+        raise PaymentProviders::VerificationError, "Shopier refund notification is invalid"
       end
       refund = refund["refund"] if refund["refund"].is_a?(Hash)
 
@@ -185,8 +185,8 @@ module ::DiscourseCosmeticsStore
           payload["orderId"],
           payload["order_id"],
         ).to_s
-      raise PaymentProviders::VerificationError, "Shopier iade kimliği eksik" if refund_id.blank?
-      raise PaymentProviders::VerificationError, "Shopier iade sipariş kimliği eksik" if order_id.blank?
+      raise PaymentProviders::VerificationError, "Shopier refund id is missing" if refund_id.blank?
+      raise PaymentProviders::VerificationError, "Shopier refund order id is missing" if order_id.blank?
 
       payment = Payment.find_by!(provider: "shopier", provider_payment_id: order_id)
       amount_minor, currency = shopier_refund_amount(refund, payload)
@@ -198,7 +198,7 @@ module ::DiscourseCosmeticsStore
           payload["status"],
         )
       status = event_type == "refund.requested" ? "requested" : status
-      raise PaymentProviders::VerificationError, "Shopier iade durumu eksik" if status.blank?
+      raise PaymentProviders::VerificationError, "Shopier refund status is missing" if status.blank?
 
       delivery_id =
         first_present(
@@ -242,11 +242,11 @@ module ::DiscourseCosmeticsStore
 
       unless SiteSetting.discourse_cosmetics_store_payments_enabled &&
                SiteSetting.discourse_cosmetics_store_shopier_enabled
-        raise PaymentProviders::ConfigurationError, "Shopier canlı ödemeleri kapalı"
+        raise PaymentProviders::ConfigurationError, "Shopier live payments are disabled"
       end
 
       order_id = payload["orderid"].to_s.strip
-      raise PaymentProviders::VerificationError, "Shopier OSB sipariş kimliği eksik" if order_id.blank?
+      raise PaymentProviders::VerificationError, "Shopier OSB order id is missing" if order_id.blank?
 
       product_ids =
         Array(payload["productid"]).flat_map do |value|
@@ -289,12 +289,12 @@ module ::DiscourseCosmeticsStore
       token = params[:token].to_s
       payment = Payment.find_by!(provider: "iyzico", provider_payment_id: token)
       response = PaymentProviders::Iyzico.retrieve(token, payment.token)
-      raise PaymentProviders::VerificationError, "iyzico yanıt imzası geçersiz" unless PaymentProviders::Iyzico.valid_response_signature?(response)
+      raise PaymentProviders::VerificationError, "iyzico response signature is invalid" unless PaymentProviders::Iyzico.valid_response_signature?(response)
 
       external_id = response["paymentId"].presence || "iyzico:#{token}"
       PaymentEventService.process!(provider: "iyzico", external_id: external_id, raw_body: JSON.generate(response), payment: payment) do
         unless response["status"] == "success" && response["paymentStatus"] == "SUCCESS" && response["fraudStatus"].to_i == 1
-          PaymentFulfillmentService.fail!(payment: payment, code: response["errorCode"], message: response["errorMessage"] || "Ödeme onaylanmadı")
+          PaymentFulfillmentService.fail!(payment: payment, code: response["errorCode"], message: response["errorMessage"] || "Payment was not approved")
           next
         end
         PaymentFulfillmentService.complete!(
@@ -330,7 +330,7 @@ module ::DiscourseCosmeticsStore
 
       minor.to_i
     rescue ArgumentError, TypeError
-      raise PaymentProviders::VerificationError, "Ödeme tutarı geçersiz"
+      raise PaymentProviders::VerificationError, "Payment amount is invalid"
     end
 
     def shopier_event_type(payload)
@@ -378,7 +378,7 @@ module ::DiscourseCosmeticsStore
           payload["currency"],
         ).to_s.upcase
       currency = "TRY" if currency == "TL"
-      raise PaymentProviders::VerificationError, "Shopier iade para birimi eksik" if currency.blank?
+      raise PaymentProviders::VerificationError, "Shopier refund currency is missing" if currency.blank?
 
       amount_minor =
         if minor_value.present?
@@ -390,11 +390,11 @@ module ::DiscourseCosmeticsStore
               amount_value
           decimal_to_minor(decimal_value)
         end
-      raise PaymentProviders::VerificationError, "Shopier iade tutarı geçersiz" unless amount_minor.positive?
+      raise PaymentProviders::VerificationError, "Shopier refund amount is invalid" unless amount_minor.positive?
 
       [amount_minor, currency]
     rescue ArgumentError, TypeError
-      raise PaymentProviders::VerificationError, "Shopier iade tutarı geçersiz"
+      raise PaymentProviders::VerificationError, "Shopier refund amount is invalid"
     end
 
     def shopier_refund_payload?(payload)
@@ -423,7 +423,7 @@ module ::DiscourseCosmeticsStore
 
     def find_shopier_payment!(email, package, amount_minor, currency, order_id)
       normalized_email = email.to_s.strip.downcase
-      raise PaymentProviders::VerificationError, "Shopier alıcı e-postası eksik" if normalized_email.blank?
+      raise PaymentProviders::VerificationError, "Shopier buyer email is missing" if normalized_email.blank?
 
       user = User.activated.with_primary_email(normalized_email).first
       raise ActiveRecord::RecordNotFound unless user
@@ -432,7 +432,7 @@ module ::DiscourseCosmeticsStore
       if existing
         unless existing.user_id == user.id && existing.orb_package_id == package.id &&
                  existing.amount_minor == amount_minor && existing.currency == currency
-          raise PaymentFulfillmentService::Mismatch, "Shopier sipariş bilgileri eşleşmiyor"
+          raise PaymentFulfillmentService::Mismatch, "Shopier order details do not match"
         end
 
         return existing

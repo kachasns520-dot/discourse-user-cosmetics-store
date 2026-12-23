@@ -7,6 +7,7 @@ module ::DiscourseCosmeticsStore
     HISTORY_LIMIT = 100
 
     before_action :ensure_store_enabled
+    before_action :ensure_store_ready
 
     def index
       response.headers["Cache-Control"] = "private, no-store"
@@ -53,6 +54,13 @@ module ::DiscourseCosmeticsStore
 
     def ensure_store_enabled
       raise Discourse::NotFound unless SiteSetting.discourse_cosmetics_store_enabled
+    end
+
+    def ensure_store_ready
+      return if DiscourseCosmeticsStore.base_plugin_ready?
+
+      render json: { errors: [I18n.t("discourse_cosmetics_store.errors.store_unavailable")] },
+             status: :service_unavailable
     end
 
     def purchase_scope

@@ -98,7 +98,7 @@ module ::DiscourseCosmeticsStore
 
       def require_billing!(*fields)
         missing = fields.select { |field| billing[field].to_s.strip.blank? }
-        raise Error, "Eksik fatura bilgisi: #{missing.join(', ')}" if missing.present?
+        raise Error, "Missing billing information: #{missing.join(', ')}" if missing.present?
       end
     end
 
@@ -131,7 +131,7 @@ module ::DiscourseCosmeticsStore
             "payment_intent_data[metadata][store_payment_token]" => payment.token,
           },
         )
-        raise Error, "Stripe ödeme oturumu oluşturulamadı" if response["id"].blank? || response["url"].blank?
+        raise Error, "Could not create the Stripe checkout session" if response["id"].blank? || response["url"].blank?
 
         Checkout.new(provider_payment_id: response["id"], checkout_url: response["url"], metadata: {})
       end
@@ -140,17 +140,17 @@ module ::DiscourseCosmeticsStore
         pairs = signature_header.to_s.split(",").filter_map { |part| part.split("=", 2) if part.include?("=") }
         timestamp = (pairs.find { |key, _value| key == "t" }&.last || 0).to_i
         signatures = pairs.filter_map { |key, value| value if key == "v1" }
-        raise VerificationError, "Stripe zaman damgası geçersiz" if timestamp.zero? || (Time.now.to_i - timestamp).abs > 300
+        raise VerificationError, "Stripe timestamp is invalid" if timestamp.zero? || (Time.now.to_i - timestamp).abs > 300
 
         expected = OpenSSL::HMAC.hexdigest("SHA256", setting("stripe_webhook_secret"), "#{timestamp}.#{raw_body}")
         verifier = new
         unless signatures.any? { |supplied| verifier.secure_compare(expected, supplied) }
-          raise VerificationError, "Stripe imzası geçersiz"
+          raise VerificationError, "Stripe signature is invalid"
         end
 
         JSON.parse(raw_body)
       rescue JSON::ParserError
-        raise VerificationError, "Stripe bildirimi geçersiz"
+        raise VerificationError, "Stripe notification is invalid"
       end
 
       def self.retrieve_session(session_id)
@@ -185,7 +185,7 @@ module ::DiscourseCosmeticsStore
         )
         response.fetch("access_token")
       rescue KeyError
-        raise Error, "PayPal erişim belirteci alınamadı"
+        raise Error, "Could not obtain a PayPal access token"
       end
 
       def create_checkout
@@ -218,7 +218,7 @@ module ::DiscourseCosmeticsStore
           },
         )
         approval = Array(response["links"]).find { |link| link["rel"] == "payer-action" || link["rel"] == "approve" }
-        raise Error, "PayPal onay bağlantısı oluşturulamadı" if response["id"].blank? || approval&.dig("href").blank?
+        raise Error, "Could not create the PayPal approval link" if response["id"].blank? || approval&.dig("href").blank?
 
         Checkout.new(provider_payment_id: response["id"], checkout_url: approval["href"], metadata: {})
       end
@@ -251,11 +251,11 @@ module ::DiscourseCosmeticsStore
             webhook_event: event,
           },
         )
-        raise VerificationError, "PayPal imzası geçersiz" unless response["verification_status"] == "SUCCESS"
+        raise VerificationError, "PayPal signature is invalid" unless response["verification_status"] == "SUCCESS"
 
         event
       rescue JSON::ParserError
-        raise VerificationError, "PayPal bildirimi geçersiz"
+        raise VerificationError, "PayPal notification is invalid"
       end
     end
 
@@ -301,7 +301,7 @@ module ::DiscourseCosmeticsStore
           OpenSSL::HMAC.digest("SHA256", setting("paytr_merchant_key"), "#{source}#{setting('paytr_merchant_salt')}")
         )
         response = PaymentHttp.form(method: :post, url: API, form: fields)
-        raise Error, response["reason"].presence || "PayTR ödeme oturumu oluşturulamadı" unless response["status"] == "success"
+        raise Error, response["reason"].presence || "Could not create the PayTR checkout session" unless response["status"] == "success"
 
         Checkout.new(
           provider_payment_id: merchant_oid,
@@ -313,7 +313,7 @@ module ::DiscourseCosmeticsStore
       def self.verify_callback!(params)
         source = "#{params['merchant_oid']}#{setting('paytr_merchant_salt')}#{params['status']}#{params['total_amount']}"
         expected = Base64.strict_encode64(OpenSSL::HMAC.digest("SHA256", setting("paytr_merchant_key"), source))
-        raise VerificationError, "PayTR imzası geçersiz" unless new.secure_compare(expected, params["hash"])
+        raise VerificationError, "PayTR signature is invalid" unless new.secure_compare(expected, params["hash"])
 
         params
       end
@@ -357,7 +357,7 @@ module ::DiscourseCosmeticsStore
           buyer: {
             id: user.id.to_s,
             name: names.first,
-            surname: names.second.presence || "Üye",
+            surname: names.second.presence || "Member",
             gsmNumber: billing[:phone].to_s.strip[0, 30],
             email: user_email,
             identityNumber: billing[:identity_number].to_s.gsub(/\D/, "")[0, 20],
@@ -373,7 +373,7 @@ module ::DiscourseCosmeticsStore
             {
               id: "orb-package-#{payment.orb_package_id}",
               name: payment.orb_package.name,
-              category1: "Dijital Kozmetik",
+              category1: "Digital Cosmetics",
               itemType: "VIRTUAL",
               price: amount_decimal,
             },
@@ -381,7 +381,7 @@ module ::DiscourseCosmeticsStore
         }
         response = self.class.signed_post(INITIALIZE_PATH, payload)
         unless response["status"] == "success" && response["token"].present? && response["paymentPageUrl"].present?
-          raise Error, response["errorMessage"].presence || "iyzico ödeme formu oluşturulamadı"
+          raise Error, response["errorMessage"].presence || "Could not create the iyzico payment form"
         end
 
         Checkout.new(
@@ -416,7 +416,7 @@ module ::DiscourseCosmeticsStore
         )
         JSON.parse(raw)
       rescue JSON::ParserError
-        raise Error, "iyzico geçersiz yanıt verdi"
+        raise Error, "iyzico returned an invalid response"
       end
 
       def self.valid_response_signature?(response)
@@ -463,7 +463,7 @@ module ::DiscourseCosmeticsStore
       def create_checkout
         url = payment.orb_package.shopier_checkout_url
         product_id = payment.orb_package.shopier_product_id
-        raise ConfigurationError, "Bu Orb paketi için Shopier ürün bağlantısı ve ürün kimliği gerekli" if url.blank? || product_id.blank?
+        raise ConfigurationError, "Shopier product link and product id are required for this Orb package" if url.blank? || product_id.blank?
 
         Checkout.new(
           provider_payment_id: nil,
@@ -473,30 +473,30 @@ module ::DiscourseCosmeticsStore
       end
 
       def self.verify_webhook!(raw_body, signature)
-        raise ConfigurationError, "Shopier webhook imzalama belirteci yapılandırılmamış" unless webhook_configured?
+        raise ConfigurationError, "Shopier webhook signing token is not configured" unless webhook_configured?
 
         expected_raw = OpenSSL::HMAC.digest("SHA256", setting("shopier_webhook_token"), raw_body)
         supplied = signature.to_s.sub(/\Asha256=/i, "")
         candidates = [expected_raw.unpack1("H*"), Base64.strict_encode64(expected_raw)]
-        raise VerificationError, "Shopier imzası geçersiz" unless candidates.any? { |value| new.secure_compare(value, supplied) }
+        raise VerificationError, "Shopier signature is invalid" unless candidates.any? { |value| new.secure_compare(value, supplied) }
 
         JSON.parse(raw_body)
       rescue JSON::ParserError
-        raise VerificationError, "Shopier bildirimi geçersiz"
+        raise VerificationError, "Shopier notification is invalid"
       end
 
       def self.verify_osb!(encoded_result, supplied_hash)
-        raise ConfigurationError, "Shopier OSB kimlik bilgileri yapılandırılmamış" unless osb_configured?
+        raise ConfigurationError, "Shopier OSB credentials are not configured" unless osb_configured?
 
         # Shopier calculates the digest from the exact `res` value it posts.
         # Do not normalize that value before verification.
         encoded = encoded_result.to_s
         signature = supplied_hash.to_s.strip.downcase
         if encoded.blank? || signature.blank? || encoded.bytesize > MAX_OSB_RESULT_BYTES
-          raise VerificationError, "Shopier OSB bildirimi geçersiz"
+          raise VerificationError, "Shopier OSB notification is invalid"
         end
         unless signature.match?(/\A[0-9a-f]{64}\z/i)
-          raise VerificationError, "Shopier OSB özeti geçersiz"
+          raise VerificationError, "Shopier OSB digest is invalid"
         end
 
         expected =
@@ -506,25 +506,25 @@ module ::DiscourseCosmeticsStore
             "#{encoded}#{setting('shopier_osb_username')}",
           )
         unless new.secure_compare(expected, signature)
-          raise VerificationError, "Shopier OSB özeti geçersiz"
+          raise VerificationError, "Shopier OSB digest is invalid"
         end
 
         decoded = Base64.strict_decode64(encoded)
         if decoded.blank? || decoded.bytesize > MAX_OSB_RESULT_BYTES
-          raise VerificationError, "Shopier OSB bildirimi geçersiz"
+          raise VerificationError, "Shopier OSB notification is invalid"
         end
 
         payload = JSON.parse(decoded)
-        raise VerificationError, "Shopier OSB bildirimi geçersiz" unless payload.is_a?(Hash)
+        raise VerificationError, "Shopier OSB notification is invalid" unless payload.is_a?(Hash)
 
         payload
       rescue ArgumentError, JSON::ParserError
-        raise VerificationError, "Shopier OSB bildirimi geçersiz"
+        raise VerificationError, "Shopier OSB notification is invalid"
       end
 
       def self.osb_currency(value)
         currency = OSB_CURRENCIES[value.to_s.strip.upcase]
-        raise VerificationError, "Shopier OSB para birimi geçersiz" if currency.blank?
+        raise VerificationError, "Shopier OSB currency is invalid" if currency.blank?
 
         currency
       end
@@ -563,7 +563,7 @@ module ::DiscourseCosmeticsStore
           },
         )
         url = response["link"].presence || response["url"].presence
-        raise Error, response["message"].presence || "Shipy ödeme bağlantısı oluşturulamadı" if url.blank?
+        raise Error, response["message"].presence || "Could not create the Shipy payment link" if url.blank?
 
         Checkout.new(provider_payment_id: response["paymentID"], checkout_url: url, metadata: {})
       end
@@ -571,7 +571,7 @@ module ::DiscourseCosmeticsStore
       def self.verify_callback!(params)
         source = %w[paymentID returnID paymentType paymentAmount paymentCurrency].map { |key| params[key].to_s }.join
         expected = Base64.strict_encode64(Digest::SHA1.digest("#{source}#{setting('shipy_api_key')}"))
-        raise VerificationError, "Shipy imzası geçersiz" unless new.secure_compare(expected, params["paymentHash"])
+        raise VerificationError, "Shipy signature is invalid" unless new.secure_compare(expected, params["paymentHash"])
 
         params
       end
@@ -587,7 +587,7 @@ module ::DiscourseCosmeticsStore
     }.freeze
 
     def self.fetch(name)
-      PROVIDERS.fetch(name.to_s) { raise ConfigurationError, "Desteklenmeyen ödeme sağlayıcısı" }
+      PROVIDERS.fetch(name.to_s) { raise ConfigurationError, "Unsupported payment provider" }
     end
 
     def self.validate_checkout_url!(provider, value)
@@ -598,11 +598,11 @@ module ::DiscourseCosmeticsStore
         uri.is_a?(URI::HTTPS) &&
           uri.userinfo.blank? &&
           allowed.any? { |suffix| host == suffix || host.end_with?(".#{suffix}") }
-      raise VerificationError, "Ödeme yönlendirme adresi sağlayıcı alan adıyla eşleşmiyor" unless valid
+      raise VerificationError, "Payment redirect address does not match the provider domain" unless valid
 
       true
     rescue URI::InvalidURIError
-      raise VerificationError, "Ödeme yönlendirme adresi geçersiz"
+      raise VerificationError, "Payment redirect address is invalid"
     end
 
     def self.enabled

@@ -47,7 +47,7 @@ module ::DiscourseCosmeticsStore
         validate_existing_refund!
         return refund if refund.completed?
         unless payment.refundable?
-          raise Invalid, "Yalnızca tamamlanmış ve henüz tamamen iade edilmemiş ödemeler iade edilebilir"
+          raise Invalid, "Only completed payments that are not fully refunded can be refunded"
         end
 
         refund.assign_attributes(
@@ -75,14 +75,14 @@ module ::DiscourseCosmeticsStore
     end
 
     def validate_base_input!
-      raise Invalid, "İade sağlayıcısı ödeme ile eşleşmiyor" unless payment.provider == "shopier"
+      raise Invalid, "Refund provider does not match the payment" unless payment.provider == "shopier"
       if @provider_refund_id.blank? || @provider_refund_id.length > 190
-        raise Invalid, "Shopier iade kimliği geçersiz"
+        raise Invalid, "Shopier refund id is invalid"
       end
-      raise Invalid, "İade tutarı geçersiz" unless @amount_minor.positive?
-      raise Invalid, "İade tutarı ödeme tutarını aşamaz" if @amount_minor > payment.amount_minor.to_i
-      raise Invalid, "İade para birimi eşleşmiyor" unless @currency == payment.currency
-      raise Invalid, "İade kaynağı geçersiz" if PaymentRefund::SOURCES.exclude?(@source)
+      raise Invalid, "Refund amount is invalid" unless @amount_minor.positive?
+      raise Invalid, "Refund amount cannot exceed the payment amount" if @amount_minor > payment.amount_minor.to_i
+      raise Invalid, "Refund currency does not match" unless @currency == payment.currency
+      raise Invalid, "Refund source is invalid" if PaymentRefund::SOURCES.exclude?(@source)
     end
 
     def find_or_initialize_refund
@@ -106,14 +106,14 @@ module ::DiscourseCosmeticsStore
       unless refund.payment_id == payment.id &&
                refund.amount_minor.to_i == @amount_minor &&
                refund.currency == @currency
-        raise Invalid, "Shopier iade bilgileri daha önceki kayıtla eşleşmiyor"
+        raise Invalid, "Shopier refund details do not match the existing record"
       end
     end
 
     def complete_refund!
       target_refunded_minor = payment.refunded_amount_minor.to_i + refund.amount_minor.to_i
       if target_refunded_minor > payment.amount_minor.to_i
-        raise Invalid, "Toplam iade ödeme tutarını aşamaz"
+        raise Invalid, "Total refund cannot exceed the payment amount"
       end
 
       target_refunded_orbs =
@@ -124,14 +124,14 @@ module ::DiscourseCosmeticsStore
           (numerator + payment.amount_minor.to_i / 2) / payment.amount_minor.to_i
         end
       orb_delta = target_refunded_orbs - payment.refunded_orb_amount.to_i
-      raise Invalid, "İade edilen Orb toplamı geçersiz" if orb_delta.negative?
+      raise Invalid, "Refunded Orb total is invalid" if orb_delta.negative?
 
       if orb_delta.positive?
         WalletService.refund_debit!(
           user: payment.user,
           amount: orb_delta,
           idempotency_key: "payment-refund:#{refund.id}",
-          reason: "#{payment.orb_package.name} para iadesi",
+          reason: "#{payment.orb_package.name} refund",
           reference_type: "DiscourseCosmeticsStore::PaymentRefund",
           reference_id: refund.id,
           created_by: @created_by,

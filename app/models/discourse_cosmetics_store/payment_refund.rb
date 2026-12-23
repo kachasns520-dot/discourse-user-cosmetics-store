@@ -36,14 +36,14 @@ module ::DiscourseCosmeticsStore
     def provider_and_currency_match_payment
       return unless payment
 
-      errors.add(:provider, "ödeme sağlayıcısıyla eşleşmiyor") if provider != payment.provider
-      errors.add(:currency, "ödeme para birimiyle eşleşmiyor") if currency != payment.currency
+      errors.add(:provider, "does not match the payment provider") if provider != payment.provider
+      errors.add(:currency, "does not match the payment currency") if currency != payment.currency
     end
 
     def amount_does_not_exceed_payment
       return unless payment && amount_minor.to_i > payment.amount_minor.to_i
 
-      errors.add(:amount_minor, "ödeme tutarını aşamaz")
+      errors.add(:amount_minor, "cannot exceed the payment amount")
     end
   end
 end

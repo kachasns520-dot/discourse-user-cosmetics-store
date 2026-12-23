@@ -1,0 +1,12 @@
+tr_TR:
+  discourse_cosmetics_store:
+    user_card_preview:
+      aria_label: "%{name} için kozmetik önizlemesi"
+      online: "Çevrimiçi"
+      about: "HAKKIMDA"
+      tagline: "Tarzını toplulukta her yerde göster."
+      member_since: "ÜYE OLMA TARİHİ"
+      member: "Topluluk üyesi"
+      send_message: "@%{username} kullanıcısına mesaj gönder"
+      fallback_name: "Topluluk üyesi"
+      fallback_username: "kullanıcı"

@@ -3,6 +3,7 @@
 module ::DiscourseCosmeticsStore
   class Catalog
     LOCKED_ITEMS_CACHE_KEY = "discourse-cosmetics-store/locked-item-ids"
+    USAGE_COUNTS_CACHE_KEY = "discourse-cosmetics-store/usage-counts"
 
     def self.locked_item_ids
       Discourse.cache.fetch(LOCKED_ITEMS_CACHE_KEY, expires_in: 10.minutes) do
@@ -21,19 +22,22 @@ module ::DiscourseCosmeticsStore
     end
 
     def self.usage_counts
-      counts = Hash.new(0)
-      DiscourseUserCosmetics::UserSelection::FIELD_FOR_KIND.values.each do |field|
-        DiscourseUserCosmetics::UserSelection
-          .where.not(field => nil)
-          .group(field)
-          .count
-          .each { |item_id, count| counts[item_id.to_i] += count.to_i }
+      Discourse.cache.fetch(USAGE_COUNTS_CACHE_KEY, expires_in: 1.minute) do
+        counts = Hash.new(0)
+        DiscourseUserCosmetics::UserSelection::FIELD_FOR_KIND.values.each do |field|
+          DiscourseUserCosmetics::UserSelection
+            .where.not(field => nil)
+            .group(field)
+            .count
+            .each { |item_id, count| counts[item_id.to_i] += count.to_i }
+        end
+        counts
       end
-      counts
     end
 
     def self.bump!
       Discourse.cache.delete(LOCKED_ITEMS_CACHE_KEY)
+      Discourse.cache.delete(USAGE_COUNTS_CACHE_KEY)
       return unless defined?(::DiscourseUserCosmetics::Presenter)
 
       ::DiscourseUserCosmetics::Presenter.bump_version!

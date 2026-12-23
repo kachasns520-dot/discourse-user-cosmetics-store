@@ -48,7 +48,7 @@ module ::DiscourseCosmeticsStore
     def self.request(method:, url:, headers:, body: nil)
       uri = URI.parse(url)
       unless uri.is_a?(URI::HTTPS) && ALLOWED_HOSTS.include?(uri.host) && uri.userinfo.blank?
-        raise Error, "Ödeme sağlayıcısı hedefi güvenlik politikasına uygun değil"
+        raise Error, "Payment provider target does not meet the security policy"
       end
 
       klass = { get: Net::HTTP::Get, post: Net::HTTP::Post }.fetch(method.to_sym)
@@ -65,9 +65,9 @@ module ::DiscourseCosmeticsStore
       http.write_timeout = 5 if http.respond_to?(:write_timeout=)
       response = http.request(request)
       response_body = response.body.to_s
-      raise Error, "Ödeme sağlayıcısı yanıtı çok büyük" if response_body.bytesize > MAX_RESPONSE_BYTES
+      raise Error, "Payment provider response is too large" if response_body.bytesize > MAX_RESPONSE_BYTES
       unless response.is_a?(Net::HTTPSuccess)
-        raise Error, "Ödeme sağlayıcısı HTTP #{response.code} döndürdü"
+        raise Error, "Payment provider returned HTTP #{response.code}"
       end
 
       response_body
@@ -75,13 +75,13 @@ module ::DiscourseCosmeticsStore
            EOFError, IOError, Errno::ECONNREFUSED, Errno::ECONNRESET,
            Errno::EHOSTUNREACH, Errno::ENETUNREACH, Errno::ETIMEDOUT,
            OpenSSL::SSL::SSLError => error
-      raise Error, "Ödeme sağlayıcısına güvenli bağlantı kurulamadı: #{error.class}"
+      raise Error, "Could not establish a secure connection to the payment provider: #{error.class}"
     end
 
     def self.parse_json(raw)
       JSON.parse(raw)
     rescue JSON::ParserError
-      raise Error, "Ödeme sağlayıcısı geçersiz yanıt verdi"
+      raise Error, "Payment provider returned an invalid response"
     end
   end
 end

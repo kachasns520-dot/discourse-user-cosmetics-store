@@ -5,6 +5,7 @@ module ::DiscourseCosmeticsStore
     requires_plugin DiscourseCosmeticsStore::PLUGIN_NAME
 
     before_action :ensure_store_enabled
+    before_action :ensure_store_ready
     before_action :ensure_logged_in,
                   only: %i[purchase gift favorite unfavorite claim_mission]
 
@@ -15,7 +16,7 @@ module ::DiscourseCosmeticsStore
         Product
           .catalog_visible
           .ordered
-          .includes(product_items: { cosmetic_item: [:groups, :image_upload, { effect_layers: :image_upload }] })
+          .includes(cosmetic_items: [:groups, :image_upload, { effect_layers: :image_upload }])
           .limit(limit)
           .to_a
 
@@ -26,7 +27,7 @@ module ::DiscourseCosmeticsStore
           .catalog_visible
           .where(product_type: "bundle")
           .ordered
-          .includes(product_items: { cosmetic_item: [:groups, :image_upload, { effect_layers: :image_upload }] })
+          .includes(cosmetic_items: [:groups, :image_upload, { effect_layers: :image_upload }])
           .limit(limit)
           .to_a
       collection_products =
@@ -34,7 +35,7 @@ module ::DiscourseCosmeticsStore
           .catalog_visible
           .where.not(collection_slug: [nil, ""])
           .ordered
-          .includes(product_items: { cosmetic_item: [:groups, :image_upload, { effect_layers: :image_upload }] })
+          .includes(cosmetic_items: [:groups, :image_upload, { effect_layers: :image_upload }])
           .limit(limit)
           .to_a
       products = (products + bundle_products + collection_products).uniq(&:id)
@@ -223,6 +224,13 @@ module ::DiscourseCosmeticsStore
 
     def ensure_store_enabled
       raise Discourse::NotFound unless SiteSetting.discourse_cosmetics_store_enabled
+    end
+
+    def ensure_store_ready
+      return if DiscourseCosmeticsStore.base_plugin_ready?
+
+      render json: { errors: [I18n.t("discourse_cosmetics_store.errors.store_unavailable")] },
+             status: :service_unavailable
     end
 
     def ensure_favorites_enabled

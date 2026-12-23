@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { htmlSafe } from "@ember/template";
+import { i18n } from "discourse-i18n";
 import CosmeticsStoreProfileEffectLayers from "./cosmetics-store-profile-effect-layers";
 
 const COLOR_PATTERN = /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([0-9\s.,%+/-]+\)|[a-z]+)$/i;
@@ -65,15 +66,15 @@ export default class CosmeticsStoreUserCardPreview extends Component {
   }
 
   get displayName() {
-    return this.user.name || this.user.username || "Topluluk üyesi";
+    return this.user.name || this.user.username || i18n("discourse_cosmetics_store.user_card_preview.fallback_name");
   }
 
   get username() {
-    return this.user.username || "kullanici";
+    return this.user.username || i18n("discourse_cosmetics_store.user_card_preview.fallback_username");
   }
 
   get initial() {
-    return this.displayName.trim().charAt(0).toLocaleUpperCase("tr-TR") || "S";
+    return this.displayName.trim().charAt(0).toLocaleUpperCase() || "S";
   }
 
   get avatarUrl() {
@@ -126,7 +127,7 @@ export default class CosmeticsStoreUserCardPreview extends Component {
         @stackOrder="back"
       />
 
-      <article class="cstore-user-card-preview" aria-label="{{this.displayName}} için kozmetik önizlemesi">
+      <article class="cstore-user-card-preview" aria-label={{i18n "discourse_cosmetics_store.user_card_preview.aria_label" name=this.displayName}}>
         <div class={{this.bannerClass}}>
           {{#if this.backgroundUrl}}
             <img src={{this.backgroundUrl}} alt="" loading="eager" />
@@ -144,7 +145,7 @@ export default class CosmeticsStoreUserCardPreview extends Component {
           {{#if this.avatarFrameUrl}}
             <img class="cstore-user-card-preview__avatar-frame" src={{this.avatarFrameUrl}} alt="" loading="eager" />
           {{/if}}
-          <i class="cstore-user-card-preview__status" title="Çevrimiçi"></i>
+          <i class="cstore-user-card-preview__status" title={{i18n "discourse_cosmetics_store.user_card_preview.online"}}></i>
         </div>
 
         <div class="cstore-user-card-preview__body">
@@ -157,11 +158,11 @@ export default class CosmeticsStoreUserCardPreview extends Component {
           <span class="cstore-user-card-preview__username">@{{this.username}}</span>
 
           <div class="cstore-user-card-preview__divider"></div>
-          <small>HAKKIMDA</small>
-          <p>Tarzını toplulukta her yerde göster.</p>
-          <small>ÜYE OLMA TARİHİ</small>
-          <p>Senin.me topluluk üyesi</p>
-          <div class="cstore-user-card-preview__message">@{{this.username}} kullanıcısına mesaj gönder</div>
+          <small>{{i18n "discourse_cosmetics_store.user_card_preview.about"}}</small>
+          <p>{{i18n "discourse_cosmetics_store.user_card_preview.tagline"}}</p>
+          <small>{{i18n "discourse_cosmetics_store.user_card_preview.member_since"}}</small>
+          <p>{{i18n "discourse_cosmetics_store.user_card_preview.member"}}</p>
+          <div class="cstore-user-card-preview__message">{{i18n "discourse_cosmetics_store.user_card_preview.send_message" username=this.username}}</div>
         </div>
 
         {{#if this.cardDecorationUrl}}

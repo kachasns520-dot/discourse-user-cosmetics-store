@@ -5,6 +5,7 @@ module ::DiscourseCosmeticsStore
     requires_plugin DiscourseCosmeticsStore::PLUGIN_NAME
 
     before_action :ensure_store_enabled
+    before_action :ensure_store_ready
     before_action :ensure_logged_in, except: :return_from_provider
 
     def create
@@ -18,10 +19,14 @@ module ::DiscourseCosmeticsStore
       ).call
 
       render json: serialize_payment(service.payment).merge(checkout_url: service.payment.checkout_url)
-    rescue PaymentService::Disabled, PaymentService::Unavailable, PaymentProviders::ConfigurationError => error
-      render_error(error.message.presence || I18n.t("discourse_cosmetics_store.errors.payment_unavailable"), :unprocessable_entity)
-    rescue PaymentProviders::Error, PaymentHttp::Error => error
-      render_error(error.message, :unprocessable_entity)
+    rescue PaymentService::Disabled
+      render_error(I18n.t("discourse_cosmetics_store.errors.payments_disabled"), :unprocessable_entity)
+    rescue PaymentService::Unavailable, PaymentProviders::ConfigurationError
+      render_error(I18n.t("discourse_cosmetics_store.errors.payment_unavailable"), :unprocessable_entity)
+    rescue PaymentProviders::VerificationError
+      render_error(I18n.t("discourse_cosmetics_store.errors.payment_verification_failed"), :unprocessable_entity)
+    rescue PaymentProviders::Error, PaymentHttp::Error
+      render_error(I18n.t("discourse_cosmetics_store.errors.payment_failed"), :unprocessable_entity)
     end
 
     def status
@@ -45,6 +50,13 @@ module ::DiscourseCosmeticsStore
 
     def ensure_store_enabled
       raise Discourse::NotFound unless SiteSetting.discourse_cosmetics_store_enabled
+    end
+
+    def ensure_store_ready
+      return if DiscourseCosmeticsStore.base_plugin_ready?
+
+      render json: { errors: [I18n.t("discourse_cosmetics_store.errors.store_unavailable")] },
+             status: :service_unavailable
     end
 
     def billing_params

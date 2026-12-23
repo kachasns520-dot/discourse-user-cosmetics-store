@@ -12,7 +12,7 @@ module ::DiscourseCosmeticsStore
       event = find_or_create_event!(provider, event_key, digest, payment)
 
       unless ActiveSupport::SecurityUtils.secure_compare(event.payload_digest, digest)
-        raise PayloadMismatch, "Aynı sağlayıcı olay kimliği farklı bir içerikle tekrar kullanıldı"
+        raise PayloadMismatch, "The same provider event id was reused with different content"
       end
 
       event.with_lock do

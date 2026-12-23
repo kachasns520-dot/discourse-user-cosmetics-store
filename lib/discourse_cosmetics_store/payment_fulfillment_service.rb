@@ -8,13 +8,13 @@ module ::DiscourseCosmeticsStore
       Payment.transaction do
         payment.lock!
         return payment if payment.complete?
-        raise Mismatch, "Ödeme artık tamamlanabilir durumda değil" if %w[cancelled expired refunded].include?(payment.status)
-        raise Mismatch, "Ödeme tutarı eşleşmiyor" unless payment.amount_minor.to_i == amount_minor.to_i
-        raise Mismatch, "Ödeme para birimi eşleşmiyor" unless payment.currency == currency.to_s.upcase
+        raise Mismatch, "Payment can no longer be completed" if %w[cancelled expired refunded].include?(payment.status)
+        raise Mismatch, "Payment amount does not match" unless payment.amount_minor.to_i == amount_minor.to_i
+        raise Mismatch, "Payment currency does not match" unless payment.currency == currency.to_s.upcase
 
         if provider_payment_id.present? && payment.provider_payment_id.present? &&
              payment.provider_payment_id != provider_payment_id
-          raise Mismatch, "Sağlayıcı işlem kimliği eşleşmiyor"
+          raise Mismatch, "Provider transaction id does not match"
         end
 
         payment.update!(
@@ -28,7 +28,7 @@ module ::DiscourseCosmeticsStore
           amount: payment.orb_amount,
           entry_type: "payment",
           idempotency_key: "payment:#{payment.id}",
-          reason: "#{payment.orb_package.name} satın alımı",
+          reason: "#{payment.orb_package.name} purchase",
           reference_type: "DiscourseCosmeticsStore::Payment",
           reference_id: payment.id,
         )
@@ -37,7 +37,7 @@ module ::DiscourseCosmeticsStore
       end
     rescue ActiveRecord::RecordNotUnique
       payment.reload
-      raise Mismatch, "Ödeme cüzdan hareketi tamamlanamadı" unless payment.complete?
+      raise Mismatch, "Payment wallet entry could not be completed" unless payment.complete?
 
       payment
     end

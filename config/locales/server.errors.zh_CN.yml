@@ -1,0 +1,8 @@
+zh_CN:
+  discourse_cosmetics_store:
+    errors:
+      payments_disabled: "支付功能未开启。"
+      payment_verification_failed: "支付回调校验失败。"
+      payment_failed: "支付发起失败，请稍后再试。"
+      refund_failed: "退款记录失败。"
+      store_unavailable: "装扮商城暂时不可用。"

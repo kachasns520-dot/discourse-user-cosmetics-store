@@ -56,14 +56,14 @@ module ::DiscourseCosmeticsStore
     def provider_configuration_is_safe
       selected = Array(provider_config&.dig("providers"))
       if selected.blank?
-        errors.add(:provider_config, "En az bir ödeme sağlayıcısı seçilmelidir")
+        errors.add(:provider_config, "At least one payment provider must be selected")
         return
       end
 
       value = provider_config&.dig("shopier_checkout_url").to_s
       product_id = provider_config&.dig("shopier_product_id").to_s
       if selected.include?("shopier") && (value.blank? || product_id.blank?)
-        errors.add(:provider_config, "Shopier için ürün bağlantısı ve ürün kimliği gereklidir")
+        errors.add(:provider_config, "Shopier requires a product link and product id")
         return
       end
       return if value.blank?
@@ -74,9 +74,9 @@ module ::DiscourseCosmeticsStore
         uri.is_a?(URI::HTTPS) &&
           (host == "shopier.com" || host.end_with?(".shopier.com")) &&
           uri.userinfo.blank?
-      errors.add(:provider_config, "Shopier bağlantısı geçerli bir HTTPS adresi olmalıdır") unless valid
+      errors.add(:provider_config, "Shopier link must be a valid HTTPS address") unless valid
     rescue URI::InvalidURIError
-      errors.add(:provider_config, "Shopier bağlantısı geçerli değil")
+      errors.add(:provider_config, "Shopier link is not valid")
     end
   end
 end

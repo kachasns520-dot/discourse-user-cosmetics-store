@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 # name: discourse-user-cosmetics-store
-# about: Discord tarzı Orbs mağazası, görevler ve discourse-user-cosmetics entegrasyonu.
+# about: Native Orbs storefront, missions, and wallet integration for discourse-user-cosmetics.
 # version: 1.3.1
 # authors: dupless54
-# url: https://senin.me/store
+# url: https://github.com/dupless54/discourse-user-cosmetics-store
 # required_version: 3.3.0
 
 enabled_site_setting :discourse_cosmetics_store_enabled
@@ -68,11 +68,15 @@ module ::DiscourseCosmeticsStore
   end
 
   def self.base_plugin_ready?
-    defined?(::DiscourseUserCosmetics::Item) &&
-      defined?(::DiscourseUserCosmetics::ItemGroup) &&
-      defined?(::DiscourseUserCosmetics::UserItem) &&
-      defined?(::DiscourseUserCosmetics::UserSelection) &&
-      defined?(::DiscourseUserCosmetics::Presenter)
+    return false unless defined?(::DiscourseUserCosmetics::Integration)
+
+    integration = ::DiscourseUserCosmetics::Integration
+    return false unless integration.respond_to?(:contract_manifest)
+    return false unless integration.contract_version == 1
+
+    %i[ownership entitlements grants selections loadouts showcase].all? do |capability|
+      integration.supports?(capability)
+    end
   end
 
   def self.base_integration_ready?
@@ -194,6 +198,7 @@ after_initialize do
   require_relative "app/models/discourse_cosmetics_store/payment"
   require_relative "app/models/discourse_cosmetics_store/payment_refund"
   require_relative "app/models/discourse_cosmetics_store/payment_event"
+  require_relative "app/jobs/discourse_cosmetics_store/reconcile_wallets"
   require_relative "lib/discourse_cosmetics_store/catalog"
   require_relative "lib/discourse_cosmetics_store/item_access_extension"
   require_relative "lib/discourse_cosmetics_store/entitlement_provider"

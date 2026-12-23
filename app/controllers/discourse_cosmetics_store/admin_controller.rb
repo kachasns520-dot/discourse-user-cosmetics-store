@@ -163,7 +163,10 @@ module ::DiscourseCosmeticsStore
         message: I18n.t("discourse_cosmetics_store.messages.refund_recorded"),
       )
     rescue PaymentRefundService::Invalid, ActiveRecord::RecordInvalid => error
-      render_error(error.message, :unprocessable_entity)
+      Rails.logger.warn(
+        "[#{DiscourseCosmeticsStore::PLUGIN_NAME}] refund failed: #{error.class}: #{error.message}",
+      )
+      render_error(I18n.t("discourse_cosmetics_store.errors.refund_failed"), :unprocessable_entity)
     end
 
     private

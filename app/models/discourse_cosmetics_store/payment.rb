@@ -56,10 +56,10 @@ module ::DiscourseCosmeticsStore
 
     def refund_totals_do_not_exceed_payment
       if refunded_amount_minor.to_i > amount_minor.to_i
-        errors.add(:refunded_amount_minor, "ödeme tutarını aşamaz")
+        errors.add(:refunded_amount_minor, "cannot exceed the payment amount")
       end
       if refunded_orb_amount.to_i > orb_amount.to_i
-        errors.add(:refunded_orb_amount, "satın alınan Orb miktarını aşamaz")
+        errors.add(:refunded_orb_amount, "cannot exceed the purchased Orb amount")
       end
     end
   end

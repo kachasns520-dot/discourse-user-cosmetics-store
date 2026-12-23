@@ -1,0 +1,8 @@
+tr_TR:
+  discourse_cosmetics_store:
+    errors:
+      payments_disabled: "Ödemeler kapalı."
+      payment_verification_failed: "Ödeme sağlayıcısı yanıtı doğrulanamadı."
+      payment_failed: "Ödeme başlatılamadı. Lütfen daha sonra tekrar deneyin."
+      refund_failed: "İade kaydedilemedi."
+      store_unavailable: "Kozmetik mağazası geçici olarak kullanılamıyor."

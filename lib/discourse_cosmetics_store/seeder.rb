@@ -5,8 +5,8 @@ module ::DiscourseCosmeticsStore
     DEFAULT_MISSIONS = [
       {
         key: "ilk-gonderi",
-        name: "İlk adım",
-        description: "Forumda ilk gönderini paylaş.",
+        name: "First Step",
+        description: "Share your first post in the community.",
         metric: "posts_created",
         target: 1,
         reward: 25,
@@ -15,8 +15,8 @@ module ::DiscourseCosmeticsStore
       },
       {
         key: "on-gonderi",
-        name: "Sohbete katıl",
-        description: "Toplam 10 gönderiye ulaş.",
+        name: "Join the Conversation",
+        description: "Reach a total of 10 posts.",
         metric: "posts_created",
         target: 10,
         reward: 75,
@@ -25,8 +25,8 @@ module ::DiscourseCosmeticsStore
       },
       {
         key: "uc-konu",
-        name: "Konu üreticisi",
-        description: "Toplam 3 konu oluştur.",
+        name: "Topic Creator",
+        description: "Create 3 topics.",
         metric: "topics_created",
         target: 3,
         reward: 100,
@@ -35,8 +35,8 @@ module ::DiscourseCosmeticsStore
       },
       {
         key: "yedi-gun",
-        name: "Düzenli ziyaretçi",
-        description: "Forumu toplam 7 gün ziyaret et.",
+        name: "Regular Visitor",
+        description: "Visit the community on 7 different days.",
         metric: "days_visited",
         target: 7,
         reward: 125,
@@ -45,8 +45,8 @@ module ::DiscourseCosmeticsStore
       },
       {
         key: "on-begeni",
-        name: "Topluluğun favorisi",
-        description: "Gönderilerine toplam 10 beğeni al.",
+        name: "Community Favorite",
+        description: "Receive 10 likes on your posts.",
         metric: "likes_received",
         target: 10,
         reward: 150,

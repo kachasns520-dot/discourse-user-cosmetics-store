@@ -1,0 +1,12 @@
+en:
+  discourse_cosmetics_store:
+    user_card_preview:
+      aria_label: "Cosmetic preview for %{name}"
+      online: "Online"
+      about: "ABOUT"
+      tagline: "Show your style across the community."
+      member_since: "MEMBER SINCE"
+      member: "Community member"
+      send_message: "Send a message to @%{username}"
+      fallback_name: "Community member"
+      fallback_username: "user"

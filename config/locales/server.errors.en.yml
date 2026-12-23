@@ -1,0 +1,8 @@
+en:
+  discourse_cosmetics_store:
+    errors:
+      payments_disabled: "Payments are disabled."
+      payment_verification_failed: "The payment provider response could not be verified."
+      payment_failed: "The payment could not be started. Please try again later."
+      refund_failed: "The refund could not be recorded."
+      store_unavailable: "The cosmetics store is temporarily unavailable."

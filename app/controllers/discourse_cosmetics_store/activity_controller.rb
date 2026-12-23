@@ -8,6 +8,7 @@ module ::DiscourseCosmeticsStore
     DUPLICATE_LEDGER_TYPES = %w[purchase gift].freeze
 
     before_action :ensure_store_enabled
+    before_action :ensure_store_ready
 
     def index
       no_store!
@@ -36,6 +37,13 @@ module ::DiscourseCosmeticsStore
 
     def ensure_store_enabled
       raise Discourse::NotFound unless SiteSetting.discourse_cosmetics_store_enabled
+    end
+
+    def ensure_store_ready
+      return if DiscourseCosmeticsStore.base_plugin_ready?
+
+      render json: { errors: [I18n.t("discourse_cosmetics_store.errors.store_unavailable")] },
+             status: :service_unavailable
     end
 
     def no_store!

@@ -5,6 +5,7 @@ module ::DiscourseCosmeticsStore
     requires_plugin DiscourseCosmeticsStore::PLUGIN_NAME
 
     before_action :ensure_store_enabled
+    before_action :ensure_store_ready
     before_action :ensure_logged_in, only: %i[equip unequip]
     before_action :ensure_selection_actions_supported, only: %i[equip unequip]
 
@@ -73,6 +74,13 @@ module ::DiscourseCosmeticsStore
 
     def ensure_store_enabled
       raise Discourse::NotFound unless SiteSetting.discourse_cosmetics_store_enabled
+    end
+
+    def ensure_store_ready
+      return if DiscourseCosmeticsStore.base_plugin_ready?
+
+      render json: { errors: [I18n.t("discourse_cosmetics_store.errors.store_unavailable")] },
+             status: :service_unavailable
     end
 
     def ensure_selection_actions_supported
