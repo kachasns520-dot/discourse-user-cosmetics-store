@@ -1,0 +1,30 @@
+zh_CN:
+  js:
+    discourse_cosmetics_store:
+      storefront:
+        orb_checkout:
+          secure_payment: "安全支付"
+          top_up_title: "充值 %{currency}"
+          provider_notice: "卡号不会经过论坛服务器，付款在你选的支付平台上完成。"
+          recommended: "推荐"
+          package_action: "支付 %{price} %{currency} 充值"
+          unavailable_title: "暂时无法充值 Orbs"
+          unavailable_admin: "请先在支付设置里启用 Shopier，并在「支付」标签页发布至少一个 Orbs 套餐。"
+          unavailable_user: "当前没有可购买的 Orbs 套餐。有套餐上架时会显示在这里。"
+          history_eyebrow: "支付记录"
+          history_title: "最近充值"
+          refunded_amount: "已退 %{amount}"
+          modal_eyebrow: "充值 ORBS"
+          payment_method: "支付方式"
+          billing_legend: "支付方要求的账单信息"
+          billing:
+            name: "姓名"
+            phone: "手机号"
+            address: "地址"
+            city: "城市"
+            country: "国家"
+            postal_code: "邮编"
+            identity_number: "身份证号"
+          server_validation_notice: "入账前，系统会再核一遍金额、币种和支付平台的签名。"
+          preparing: "正在准备安全支付…"
+          continue_to_payment: "去支付"
