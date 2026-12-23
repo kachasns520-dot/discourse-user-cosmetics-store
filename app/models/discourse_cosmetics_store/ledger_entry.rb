@@ -4,7 +4,16 @@ module ::DiscourseCosmeticsStore
   class LedgerEntry < ActiveRecord::Base
     self.table_name = "discourse_cosmetics_store_ledger_entries"
 
-    ENTRY_TYPES = %w[starting_balance mission_reward purchase gift payment admin_adjustment refund].freeze
+    EXTERNAL_ENTRY_TYPES = %w[external_credit external_debit].freeze
+    ENTRY_TYPES = (%w[
+      starting_balance
+      mission_reward
+      purchase
+      gift
+      payment
+      admin_adjustment
+      refund
+    ] + EXTERNAL_ENTRY_TYPES).freeze
 
     belongs_to :wallet,
                class_name: "::DiscourseCosmeticsStore::Wallet",
@@ -21,6 +30,10 @@ module ::DiscourseCosmeticsStore
 
     def gross_amount
       amount.to_i - debt_delta.to_i
+    end
+
+    def readonly?
+      persisted?
     end
   end
 end

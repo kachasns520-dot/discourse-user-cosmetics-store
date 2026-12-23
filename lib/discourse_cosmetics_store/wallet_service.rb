@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "securerandom"
+require "digest"
 
 module ::DiscourseCosmeticsStore
   class WalletService
@@ -27,7 +27,7 @@ module ::DiscourseCosmeticsStore
             balance_after: starting_balance,
             entry_type: "starting_balance",
             idempotency_key: "wallet-start:#{user.id}",
-            reason: "Başlangıç bakiyesi",
+            reason: "Starting balance",
           )
         end
 
@@ -80,12 +80,15 @@ module ::DiscourseCosmeticsStore
       )
     end
 
-    def self.adjust!(user:, amount:, reason:, created_by:)
+    def self.adjust!(user:, amount:, reason:, created_by:, request_id: nil)
+      digest = Digest::SHA256.hexdigest("#{amount.to_i}:#{reason}")[0, 32]
+      window = request_id.presence || Time.zone.now.strftime("%Y%m%d%H%M")
+      idempotency_key = "admin:#{created_by.id}:#{user.id}:#{digest}:#{window}"[0, 190]
       change!(
         user: user,
         amount: amount.to_i,
         entry_type: "admin_adjustment",
-        idempotency_key: "admin:#{created_by.id}:#{user.id}:#{SecureRandom.uuid}",
+        idempotency_key: idempotency_key,
         reason: reason,
         created_by: created_by,
       )
@@ -126,8 +129,8 @@ module ::DiscourseCosmeticsStore
         raise BalanceLimitExceeded if next_balance > max_balance
 
         if entry_type == "refund"
-          lifetime_earned = [wallet.lifetime_earned.to_i - requested_amount.abs, 0].max
-          lifetime_spent = wallet.lifetime_spent.to_i
+          lifetime_earned = wallet.lifetime_earned.to_i
+          lifetime_spent = wallet.lifetime_spent.to_i + requested_amount.abs
         else
           lifetime_earned = wallet.lifetime_earned.to_i + (requested_amount.positive? ? requested_amount : 0)
           lifetime_spent = wallet.lifetime_spent.to_i + (requested_amount.negative? ? requested_amount.abs : 0)
@@ -158,6 +161,35 @@ module ::DiscourseCosmeticsStore
       end
     rescue ActiveRecord::RecordNotUnique
       LedgerEntry.find_by!(idempotency_key: idempotency_key).wallet
+    end
+
+    def self.recalculate_lifetime!(wallet)
+      earned = LedgerEntry.where(wallet_id: wallet.id).sum("GREATEST(amount - debt_delta, 0)")
+      spent = LedgerEntry.where(wallet_id: wallet.id).sum("GREATEST(debt_delta - amount, 0)")
+
+      wallet.update_columns(
+        lifetime_earned: earned.to_i,
+        lifetime_spent: spent.to_i,
+        updated_at: Time.zone.now,
+      )
+      wallet
+    end
+
+    def self.reconcile!
+      Wallet.find_each.filter_map do |wallet|
+        earned = LedgerEntry.where(wallet_id: wallet.id).sum("GREATEST(amount - debt_delta, 0)").to_i
+        spent = LedgerEntry.where(wallet_id: wallet.id).sum("GREATEST(debt_delta - amount, 0)").to_i
+        next if wallet.lifetime_earned.to_i == earned && wallet.lifetime_spent.to_i == spent
+
+        {
+          wallet_id: wallet.id,
+          user_id: wallet.user_id,
+          lifetime_earned: wallet.lifetime_earned.to_i,
+          expected_earned: earned,
+          lifetime_spent: wallet.lifetime_spent.to_i,
+          expected_spent: spent,
+        }
+      end
     end
 
     def self.starting_balance
