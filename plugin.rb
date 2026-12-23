@@ -23,33 +23,15 @@ register_asset "stylesheets/discourse-cosmetics-store-responsive-native.scss"
 register_asset "stylesheets/discourse-cosmetics-store-navigation.scss"
 register_asset "stylesheets/discourse-cosmetics-store-dialog-responsive.scss"
 
-%w[cart-shopping check clock eye gift heart image palette paper-plane right-to-bracket xmark].each do |icon|
+%w[cart-shopping check clock eye gift heart image palette paper-plane right-to-bracket ticket xmark].each do |icon|
   register_svg_icon icon
 end
 
 module ::DiscourseCosmeticsStore
   PLUGIN_NAME = "discourse-user-cosmetics-store"
   VERSION = "2.0.0"
-  BASE_PLUGIN_NAME = "discourse-user-cosmetics"
   GIFT_NOTIFICATION_NAME = :cosmetics_store_gift
   GIFT_NOTIFICATION_TYPE = 12_001
-  BASE_PLUGIN_RUBY_FILES = %w[
-    app/models/discourse_user_cosmetics/item.rb
-    app/models/discourse_user_cosmetics/item_group.rb
-    app/models/discourse_user_cosmetics/user_item.rb
-    app/models/discourse_user_cosmetics/user_selection.rb
-    app/models/discourse_user_cosmetics/effect_layer.rb
-    lib/discourse_user_cosmetics/presenter.rb
-  ].freeze
-  BASE_PLUGIN_INTEGRATION_RUBY_FILES = %w[
-    lib/discourse_user_cosmetics/entitlement_resolver.rb
-    lib/discourse_user_cosmetics/selection_service.rb
-    lib/discourse_user_cosmetics/integration.rb
-  ].freeze
-  BASE_PLUGIN_LOADOUT_RUBY_FILES = %w[
-    app/models/discourse_user_cosmetics/loadout.rb
-    lib/discourse_user_cosmetics/loadout_service.rb
-  ].freeze
 
   def self.install_notification_type!
     existing_id = Notification.types[GIFT_NOTIFICATION_NAME]
@@ -87,84 +69,21 @@ module ::DiscourseCosmeticsStore
       ::DiscourseUserCosmetics::Integration.respond_to?(:grant!)
   end
 
-  def self.base_plugin_root
-    if defined?(::DiscourseUserCosmetics) &&
-         ::DiscourseUserCosmetics.respond_to?(:const_source_location)
-      source = ::DiscourseUserCosmetics.const_source_location(:PLUGIN_NAME)&.first
-      return File.dirname(source) if source.present?
+  def self.base_plugin_name
+    if defined?(::DiscourseUserCosmetics::PLUGIN_NAME)
+      ::DiscourseUserCosmetics::PLUGIN_NAME
+    else
+      "discourse-user-cosmetics"
     end
-
-    File.expand_path("../#{BASE_PLUGIN_NAME}", __dir__)
-  end
-
-  def self.load_base_plugin!
-    return false unless defined?(::DiscourseUserCosmetics)
-
-    root = base_plugin_root
-    return false unless File.directory?(root)
-
-    unless base_plugin_ready?
-      BASE_PLUGIN_RUBY_FILES.each do |relative_path|
-        absolute_path = File.join(root, relative_path)
-        return false unless File.file?(absolute_path)
-
-        require absolute_path
-      end
-    end
-
-    load_base_integration_if_available!(root)
-    load_base_loadouts_if_available!(root)
-    base_plugin_ready?
-  rescue StandardError, LoadError => error
-    Rails.logger.error(
-      "[#{PLUGIN_NAME}] could not load #{BASE_PLUGIN_NAME}: " \
-        "#{error.class}: #{error.message}",
-    )
-    false
-  end
-
-  def self.load_base_integration_if_available!(root = base_plugin_root)
-    return true if base_integration_ready?
-
-    BASE_PLUGIN_INTEGRATION_RUBY_FILES.each do |relative_path|
-      absolute_path = File.join(root, relative_path)
-      return false unless File.file?(absolute_path)
-
-      require absolute_path
-    end
-
-    base_integration_ready?
-  end
-
-  def self.load_base_loadouts_if_available!(root = base_plugin_root)
-    return true if defined?(::DiscourseUserCosmetics::Loadout) &&
-      defined?(::DiscourseUserCosmetics::LoadoutService)
-
-    return false unless BASE_PLUGIN_LOADOUT_RUBY_FILES.all? { |path| File.file?(File.join(root, path)) }
-
-    BASE_PLUGIN_LOADOUT_RUBY_FILES.each { |path| require File.join(root, path) }
-    defined?(::DiscourseUserCosmetics::Loadout) && defined?(::DiscourseUserCosmetics::LoadoutService)
-  end
-
-  def self.install_item_access_extension!
-    return false unless load_base_plugin!
-    return true if ::DiscourseUserCosmetics::Item < ItemAccessExtension
-
-    ::DiscourseUserCosmetics::Item.prepend(ItemAccessExtension)
-    true
   end
 
   def self.install_cosmetics_integration!
-    return false unless load_base_plugin!
+    return false unless base_plugin_ready?
 
-    if base_integration_ready?
-      ::DiscourseUserCosmetics::Integration.register_entitlement_provider(PLUGIN_NAME) do |**kwargs|
-        EntitlementProvider.call(**kwargs)
-      end
-      true
-    else
-      install_item_access_extension!
+    ::DiscourseUserCosmetics::Integration.register_entitlement_provider(PLUGIN_NAME) do |**kwargs|
+      EntitlementProvider.call(**kwargs)
     end
+    true
   end
 end
 
@@ -200,7 +119,6 @@ after_initialize do
   require_relative "app/models/discourse_cosmetics_store/payment_event"
   require_relative "app/jobs/discourse_cosmetics_store/reconcile_wallets"
   require_relative "lib/discourse_cosmetics_store/catalog"
-  require_relative "lib/discourse_cosmetics_store/item_access_extension"
   require_relative "lib/discourse_cosmetics_store/entitlement_provider"
   require_relative "lib/discourse_cosmetics_store/wallet_service"
   require_relative "lib/discourse_cosmetics_store/purchase_service"
@@ -241,7 +159,7 @@ after_initialize do
 
   unless DiscourseCosmeticsStore.install_cosmetics_integration!
     Rails.logger.error(
-      "[#{DiscourseCosmeticsStore::PLUGIN_NAME}] #{DiscourseCosmeticsStore::BASE_PLUGIN_NAME} " \
+      "[#{DiscourseCosmeticsStore::PLUGIN_NAME}] #{DiscourseCosmeticsStore.base_plugin_name} " \
         "is missing or could not be loaded. The store will stay unavailable until the dependency is fixed.",
     )
   end

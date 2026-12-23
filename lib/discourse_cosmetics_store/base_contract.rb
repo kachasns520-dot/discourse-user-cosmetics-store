@@ -3,7 +3,6 @@
 module ::DiscourseCosmeticsStore
   class BaseContract
     SUPPORTED_VERSIONS = [1].freeze
-    CONTRACT_RELATIVE_PATH = "lib/discourse_user_cosmetics/integration_contract.rb"
     LEGACY_CAPABILITY_METHODS = {
       ownership: %i[owned_item_ids owns?],
       entitlements: %i[
@@ -27,7 +26,6 @@ module ::DiscourseCosmeticsStore
 
     class << self
       def manifest_available?
-        ensure_manifest_loaded!
         integration&.respond_to?(:contract_manifest) == true
       end
 
@@ -93,24 +91,9 @@ module ::DiscourseCosmeticsStore
       private
 
       def integration
-        DiscourseCosmeticsStore.load_base_plugin! unless defined?(::DiscourseUserCosmetics::Integration)
         return unless defined?(::DiscourseUserCosmetics::Integration)
 
         ::DiscourseUserCosmetics::Integration
-      end
-
-      def ensure_manifest_loaded!
-        api = integration
-        return unless api
-        return if api.respond_to?(:contract_manifest)
-
-        path = File.join(DiscourseCosmeticsStore.base_plugin_root, CONTRACT_RELATIVE_PATH)
-        require path if File.file?(path)
-      rescue StandardError, LoadError => error
-        Rails.logger.warn(
-          "[#{DiscourseCosmeticsStore::PLUGIN_NAME}] Base Integration manifest could not load: " \
-            "#{error.class}: #{error.message}",
-        )
       end
 
       def legacy_capability?(capability)

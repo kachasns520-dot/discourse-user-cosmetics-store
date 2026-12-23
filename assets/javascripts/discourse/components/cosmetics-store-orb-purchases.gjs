@@ -192,6 +192,7 @@ export default class CosmeticsStoreOrbPurchases extends Component {
 
     {{#if this.selectedPackage}}
       <DModal
+        @autofocus={{false}}
         @title={{this.selectedPackage.name}}
         @closeModal={{this.close}}
         @bodyClass="cstore-payment-dialog__body"

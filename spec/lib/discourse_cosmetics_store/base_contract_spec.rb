@@ -15,10 +15,6 @@ RSpec.describe DiscourseCosmeticsStore::BaseContract do
     end
   end
 
-  before do
-    allow(described_class).to receive(:ensure_manifest_loaded!)
-  end
-
   it "prefers a supported v1 manifest over legacy probing" do
     integration =
       fake_integration(

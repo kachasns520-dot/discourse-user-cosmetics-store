@@ -94,7 +94,7 @@ RSpec.describe "Cosmetics Store preview studio" do
   end
 
   def preview_supported?
-    return false unless DiscourseCosmeticsStore.load_base_plugin!
+    return false unless DiscourseCosmeticsStore.base_plugin_ready?
     return false unless defined?(DiscourseUserCosmetics::Integration)
 
     integration.respond_to?(:current_selections_for) && integration.respond_to?(:apply_selections!)

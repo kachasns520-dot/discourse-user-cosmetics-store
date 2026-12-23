@@ -132,8 +132,7 @@ module ::DiscourseCosmeticsStore
     end
 
     def base_ready?
-      @base_ready ||=
-        DiscourseCosmeticsStore.load_base_plugin! && DiscourseCosmeticsStore.base_plugin_ready?
+      @base_ready ||= DiscourseCosmeticsStore.base_plugin_ready?
     end
 
     def integration_ready?

@@ -142,6 +142,7 @@ export default class CosmeticsStoreDialog extends Component {
 
   <template>
     <DModal
+      @autofocus={{false}}
       @title={{@product.name}}
       @subtitle={{@product.description}}
       @closeModal={{@onClose}}

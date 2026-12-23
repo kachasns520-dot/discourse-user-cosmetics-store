@@ -93,7 +93,7 @@ RSpec.describe "Cosmetics Store loadouts" do
   end
 
   def loadouts_supported?
-    return false unless DiscourseCosmeticsStore.load_base_plugin!
+    return false unless DiscourseCosmeticsStore.base_plugin_ready?
     return false unless defined?(DiscourseUserCosmetics::Integration)
 
     integration.respond_to?(:loadouts_supported?) && integration.loadouts_supported?
