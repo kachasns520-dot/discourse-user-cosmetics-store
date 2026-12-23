@@ -2,9 +2,9 @@
 
 All notable changes to `discourse-user-cosmetics-store` are documented here.
 
-The completed roadmap is merged to `main`, but its release version/tag has not been assigned yet. Until that release decision is made, the merged work remains under **Unreleased**.
+Release notes for 2.0.0.
 
-## Unreleased
+## [2.0.0] - 2026-12-23
 
 ### Added
 
@@ -20,6 +20,7 @@ The completed roadmap is merged to `main`, but its release version/tag has not b
 - Read-only Admin System Health diagnostics for Store/Base readiness, public capabilities, catalog consistency, availability windows, and configured payment-provider counts.
 - Native Store admin audit log using Discourse staff history with whitelist-only metadata.
 - Version-aware `BaseContract` adapter that consumes Base Integration Contract v1 and preserves legacy fallback only when no manifest exists.
+- Simplified Chinese (zh_CN) client and server locales.
 
 ### Changed
 
@@ -28,6 +29,12 @@ The completed roadmap is merged to `main`, but its release version/tag has not b
 - Mobile Store layouts, dialogs, previews, navigation, and narrow-screen overflow handling were hardened while preserving desktop behavior.
 - Browse dropdown layering and hover behavior were corrected and retained through the final release merge.
 - Cross-plugin Integration Runtime CI now runs for every pull request targeting `main` and again on `main` pushes, checking out the exact Store revision being validated.
+
+### Fixed
+
+- Recalculated wallet lifetime counters from the ledger, made ledger entries read-only, deduplicated admin adjustments, and added daily wallet reconciliation.
+- Fail closed with a localized 503 when the base cosmetics contract is unavailable.
+- Deduplicated seeded default missions after the mission-key migration.
 
 ### Safety and compatibility
 

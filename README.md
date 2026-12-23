@@ -24,6 +24,7 @@ The Store does not duplicate cosmetic ownership. Products and bundles reference 
 - Gift notifications routed back to the Activity Center.
 - Responsive product dialogs and live cosmetic previews.
 - Accessibility and reduced-motion support.
+- English, Turkish, and Simplified Chinese localization.
 - Administrator health and audit tooling.
 
 ## Store Routes
@@ -60,6 +61,8 @@ Optional real-money Orb top-ups can be configured for:
 - Shopier, including modern webhook and legacy OSB flows
 - Shipy
 
+Stripe and PayPal are the supported international providers. PayTR, iyzico, Shopier, and Shipy are Turkey-specific and remain disabled by default.
+
 Payment credentials remain server-side. Provider callbacks/webhooks are treated as untrusted until the configured provider-specific signature, token, amount, currency, identity, and replay checks succeed.
 
 The plugin never trusts client-supplied payment state to credit Orbs or grant cosmetics.
@@ -84,10 +87,6 @@ The merged Store roadmap on `main` includes:
 
 See [`CHANGELOG.md`](CHANGELOG.md) for the detailed merged roadmap record.
 
-## In Progress — Not Yet on `main`
-
-PR #47, **Storefront hierarchy and responsive layout polish**, is currently open. It focuses on the Preview Studio stacking issue, cleaner page hierarchy, long-text/grid overflow protection, safe-area handling, and stronger 800/600/520/390 px responsive behavior. Treat those visual changes as in progress until the PR is merged.
-
 ## Installation
 
 Install the base cosmetics plugin first, then the Store:
@@ -98,8 +97,8 @@ hooks:
     - exec:
         cd: $home/plugins
         cmd:
-          - git clone https://github.com/dupless54/discourse-user-cosmetics.git
-          - git clone https://github.com/dupless54/discourse-user-cosmetics-store.git
+          - git clone --branch v2.0.0 --depth 1 https://github.com/dupless54/discourse-user-cosmetics.git
+          - git clone --branch v2.0.0 --depth 1 https://github.com/dupless54/discourse-user-cosmetics-store.git
 ```
 
 Rebuild Discourse:
