@@ -9,6 +9,7 @@
   #main-outlet {
     width: auto;
     max-width: var(--d-max-width);
+    box-sizing: border-box;
     padding-right: var(--space-4, 1em);
     padding-left: var(--space-4, 1em);
   }
