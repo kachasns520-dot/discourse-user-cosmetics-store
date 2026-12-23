@@ -4,14 +4,13 @@ RSpec.describe DiscourseCosmeticsStore::StoreController do
   fab!(:user)
   fab!(:recipient, :user)
 
-  let(:now) { Time.zone.parse("2026-08-29 12:00:00") }
+  let(:now) { Time.zone.now }
 
   before do
     skip "base cosmetics plugin is not installed in this test job" unless DiscourseCosmeticsStore.base_plugin_ready?
 
     enable_current_plugin
     DiscourseCosmeticsStore.install_cosmetics_integration!
-    allow(Time.zone).to receive(:now).and_return(now)
     SiteSetting.discourse_cosmetics_store_enabled = true
     SiteSetting.discourse_cosmetics_store_starting_balance = 100
     sign_in(user)
