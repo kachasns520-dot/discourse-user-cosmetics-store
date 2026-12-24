@@ -80,6 +80,26 @@ module ::DiscourseCosmeticsStore
       )
     end
 
+    # Penalties never go below zero unless the caller opts into debt: with the
+    # default clamp the wallet pays what it has and the rest is forgiven.
+    def self.penalize!(user:, amount:, idempotency_key:, reason: nil, allow_debt: false,
+                       reference_type: nil, reference_id: nil)
+      requested = amount.to_i
+      raise ArgumentError, "amount must be positive" unless requested.positive?
+
+      change!(
+        user: user,
+        amount: -requested,
+        entry_type: "penalty",
+        idempotency_key: idempotency_key,
+        reason: reason,
+        reference_type: reference_type,
+        reference_id: reference_id,
+        allow_debt: allow_debt,
+        clamp_to_zero: !allow_debt,
+      )
+    end
+
     def self.adjust!(user:, amount:, reason:, created_by:, request_id: nil)
       digest = Digest::SHA256.hexdigest("#{amount.to_i}:#{reason}")[0, 32]
       window = request_id.presence || Time.zone.now.strftime("%Y%m%d%H%M")
@@ -96,7 +116,7 @@ module ::DiscourseCosmeticsStore
 
     def self.change!(user:, amount:, entry_type:, idempotency_key:, reason: nil,
                      reference_type: nil, reference_id: nil, created_by: nil,
-                     allow_debt: false)
+                     allow_debt: false, clamp_to_zero: false)
       existing = LedgerEntry.find_by(idempotency_key: idempotency_key)
       return existing.wallet if existing
 
@@ -116,11 +136,11 @@ module ::DiscourseCosmeticsStore
           applied_to_debt = [requested_amount, wallet.debt.to_i].min
           balance_delta -= applied_to_debt
           debt_delta = -applied_to_debt
-        elsif requested_amount.negative? && allow_debt
+        elsif requested_amount.negative? && (allow_debt || clamp_to_zero)
           requested_debit = requested_amount.abs
           collected = [wallet.balance.to_i, requested_debit].min
           balance_delta = -collected
-          debt_delta = requested_debit - collected
+          debt_delta = allow_debt ? requested_debit - collected : 0
         end
 
         next_balance = wallet.balance.to_i + balance_delta
@@ -128,12 +148,15 @@ module ::DiscourseCosmeticsStore
         raise InsufficientBalance if next_balance.negative? || next_debt.negative?
         raise BalanceLimitExceeded if next_balance > max_balance
 
+        applied_amount = balance_delta.abs + debt_delta.abs
+
         if entry_type == "refund"
           lifetime_earned = wallet.lifetime_earned.to_i
-          lifetime_spent = wallet.lifetime_spent.to_i + requested_amount.abs
+          lifetime_spent = wallet.lifetime_spent.to_i + applied_amount
         else
           lifetime_earned = wallet.lifetime_earned.to_i + (requested_amount.positive? ? requested_amount : 0)
-          lifetime_spent = wallet.lifetime_spent.to_i + (requested_amount.negative? ? requested_amount.abs : 0)
+          lifetime_spent =
+            wallet.lifetime_spent.to_i + (requested_amount.negative? ? applied_amount : 0)
         end
         wallet.update!(
           balance: next_balance,

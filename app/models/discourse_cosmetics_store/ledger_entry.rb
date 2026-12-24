@@ -5,6 +5,7 @@ module ::DiscourseCosmeticsStore
     self.table_name = "discourse_cosmetics_store_ledger_entries"
 
     EXTERNAL_ENTRY_TYPES = %w[external_credit external_debit].freeze
+    WORKFLOW_ENTRY_TYPES = %w[penalty workflow_credit].freeze
     ENTRY_TYPES = (%w[
       starting_balance
       mission_reward
@@ -13,7 +14,7 @@ module ::DiscourseCosmeticsStore
       payment
       admin_adjustment
       refund
-    ] + EXTERNAL_ENTRY_TYPES).freeze
+    ] + EXTERNAL_ENTRY_TYPES + WORKFLOW_ENTRY_TYPES).freeze
 
     belongs_to :wallet,
                class_name: "::DiscourseCosmeticsStore::Wallet",

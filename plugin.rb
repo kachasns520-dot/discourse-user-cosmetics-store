@@ -255,4 +255,9 @@ after_initialize do
   end
 
   DiscourseCosmeticsStore::Seeder.seed_defaults!
+
+  if defined?(::DiscourseWorkflows::NodeType) && respond_to?(:register_discourse_workflows_node)
+    require_relative "lib/discourse_cosmetics_store/workflows/adjust_orbs"
+    register_discourse_workflows_node(DiscourseCosmeticsStore::Workflows::AdjustOrbs)
+  end
 end

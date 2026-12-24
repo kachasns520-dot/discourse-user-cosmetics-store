@@ -1,5 +1,28 @@
 en:
   js:
+    discourse_workflows:
+      nodes:
+        "action:cosmetics_store_adjust_orbs": "Adjust user Orbs"
+      node_descriptions:
+        "action:cosmetics_store_adjust_orbs": "Debit or credit a user's Orbs wallet from a workflow."
+      cosmetics_store_adjust_orbs:
+        user_id: "User ID"
+        user_id_description: "Numeric id of the user whose Orbs wallet changes."
+        operation: "Operation"
+        operations:
+          debit: "Deduct Orbs"
+          credit: "Grant Orbs"
+        amount: "Amount"
+        amount_description: "Orbs to debit or credit. Must be a positive whole number."
+        insufficient_balance_policy: "When Orbs are short"
+        insufficient_balance_policy_description: "What happens when the user holds fewer Orbs than the amount."
+        insufficient_balance_policy_clamp_to_zero: "Deduct what is available"
+        insufficient_balance_policy_allow_debt: "Let the wallet go into debt"
+        idempotency_key: "Idempotency key"
+        idempotency_key_description: "Unique per adjustment. Reusing a key skips the change."
+        reason: "Reason"
+        reference_type: "Reference type"
+        reference_id: "Reference id"
     discourse_cosmetics_store:
       title: "Cosmetics Store"
       nav:

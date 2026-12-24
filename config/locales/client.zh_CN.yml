@@ -1,5 +1,28 @@
 zh_CN:
   js:
+    discourse_workflows:
+      nodes:
+        "action:cosmetics_store_adjust_orbs": "调整用户 Orbs"
+      node_descriptions:
+        "action:cosmetics_store_adjust_orbs": "在工作流中扣减或发放用户的 Orbs。"
+      cosmetics_store_adjust_orbs:
+        user_id: "用户 ID"
+        user_id_description: "要调整 Orbs 钱包的用户数字 ID。"
+        operation: "操作"
+        operations:
+          debit: "扣减 Orbs"
+          credit: "发放 Orbs"
+        amount: "数量"
+        amount_description: "扣减或发放的 Orbs 数量，必须是正整数。"
+        insufficient_balance_policy: "余额不足时"
+        insufficient_balance_policy_description: "用户持有 Orbs 少于本次数量时的处理方式。"
+        insufficient_balance_policy_clamp_to_zero: "扣到 0 为止"
+        insufficient_balance_policy_allow_debt: "允许钱包欠款"
+        idempotency_key: "幂等键"
+        idempotency_key_description: "每次调整唯一。重复使用的键会跳过本次变动。"
+        reason: "原因"
+        reference_type: "关联类型"
+        reference_id: "关联 ID"
     discourse_cosmetics_store:
       title: "装扮商店"
       nav:
