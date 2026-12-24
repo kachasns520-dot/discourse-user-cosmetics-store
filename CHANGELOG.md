@@ -4,6 +4,12 @@ All notable changes to `discourse-user-cosmetics-store` are documented here.
 
 Release notes for 2.0.0.
 
+## [2.1.0] - 2026-12-24
+
+### Added
+
+- Native Workflows Orbs adjustment action with debit, credit, idempotency, and penalty notifications.
+
 ## [2.0.0] - 2026-12-23
 
 ### Added
