@@ -256,6 +256,16 @@ module ::DiscourseCosmeticsStore
             "applied"
           end
 
+        if status == "applied" && operation == "debit" && actual_amount.positive?
+          ::DiscourseCosmeticsStore::PenaltyNotification.deliver(
+            user: user,
+            amount: actual_amount,
+            reason: config["reason"].presence || "违反社区规则",
+            balance_after: balance_after,
+            idempotency_key: idempotency_key,
+          )
+        end
+
         {
           user_id: user.id,
           status: status,

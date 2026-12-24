@@ -10,7 +10,7 @@ RSpec.describe DiscourseCosmeticsStore::EntitlementProvider do
     enable_current_plugin
     SiteSetting.discourse_cosmetics_store_starting_balance = 500
     DiscourseCosmeticsStore.install_cosmetics_integration!
-    DiscourseCosmeticsStore.install_notification_type!
+    DiscourseCosmeticsStore.install_notification_types!
     DiscourseCosmeticsStore::Catalog.bump!
   end
 

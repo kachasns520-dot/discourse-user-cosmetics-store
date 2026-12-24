@@ -27,7 +27,7 @@ RSpec.describe DiscourseCosmeticsStore::GiftNotification do
 
   before do
     enable_current_plugin
-    expect(DiscourseCosmeticsStore.install_notification_type!).to eq(true)
+    expect(DiscourseCosmeticsStore.install_notification_types!).to eq(true)
   end
 
   it "creates one native unread notification with safe presentation data" do

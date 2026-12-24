@@ -34,6 +34,8 @@ zh_CN:
       notifications:
         gift_received_title: "收到装扮礼物"
         gift_received_description: "给你送了 %{product_name}"
+        penalty_title: "Orbs 扣除"
+        penalty_description: "因%{reason}扣除 %{amount} Orbs，当前余额 %{balance_after}。"
       inventory:
         eyebrow: "你的装扮"
         title: "我的装扮"

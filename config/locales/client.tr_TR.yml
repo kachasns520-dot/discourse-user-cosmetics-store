@@ -11,6 +11,8 @@ tr_TR:
       notifications:
         gift_received_title: "Kozmetik hediyesi aldın"
         gift_received_description: "sana %{product_name} hediye etti"
+        penalty_title: "Orbs düşüldü"
+        penalty_description: "%{reason} nedeniyle %{amount} Orbs düşüldü. Güncel bakiye: %{balance_after}."
       inventory:
         eyebrow: "KOZMETİKLERİN"
         title: "Envanter"

@@ -23,7 +23,7 @@ register_asset "stylesheets/discourse-cosmetics-store-responsive-native.scss"
 register_asset "stylesheets/discourse-cosmetics-store-navigation.scss"
 register_asset "stylesheets/discourse-cosmetics-store-dialog-responsive.scss"
 
-%w[cart-shopping check clock eye gift heart image palette paper-plane right-to-bracket ticket xmark].each do |icon|
+%w[cart-shopping check clock coins eye gift heart image palette paper-plane right-to-bracket ticket xmark].each do |icon|
   register_svg_icon icon
 end
 
@@ -32,21 +32,30 @@ module ::DiscourseCosmeticsStore
   VERSION = "2.0.0"
   GIFT_NOTIFICATION_NAME = :cosmetics_store_gift
   GIFT_NOTIFICATION_TYPE = 12_001
+  PENALTY_NOTIFICATION_NAME = :cosmetics_store_penalty
+  PENALTY_NOTIFICATION_TYPE = 12_002
 
-  def self.install_notification_type!
-    existing_id = Notification.types[GIFT_NOTIFICATION_NAME]
-    existing_name = Notification.types[GIFT_NOTIFICATION_TYPE]
+  def self.install_notification_type!(name, type)
+    existing_id = Notification.types[name]
+    existing_name = Notification.types[type]
 
-    if (existing_id && existing_id != GIFT_NOTIFICATION_TYPE) ||
-         (existing_name && existing_name != GIFT_NOTIFICATION_NAME)
+    if (existing_id && existing_id != type) || (existing_name && existing_name != name)
       Rails.logger.error(
-        "[#{PLUGIN_NAME}] notification type collision for #{GIFT_NOTIFICATION_NAME}=#{GIFT_NOTIFICATION_TYPE}",
+        "[#{PLUGIN_NAME}] notification type collision for #{name}=#{type}",
       )
       return false
     end
 
-    Notification.types[GIFT_NOTIFICATION_NAME] = GIFT_NOTIFICATION_TYPE
+    Notification.types[name] = type
     true
+  end
+
+  def self.install_notification_types!
+    gift_installed = install_notification_type!(GIFT_NOTIFICATION_NAME, GIFT_NOTIFICATION_TYPE)
+    penalty_installed =
+      install_notification_type!(PENALTY_NOTIFICATION_NAME, PENALTY_NOTIFICATION_TYPE)
+
+    gift_installed && penalty_installed
   end
 
   def self.base_plugin_ready?
@@ -123,6 +132,7 @@ after_initialize do
   require_relative "lib/discourse_cosmetics_store/wallet_service"
   require_relative "lib/discourse_cosmetics_store/purchase_service"
   require_relative "lib/discourse_cosmetics_store/gift_notification"
+  require_relative "lib/discourse_cosmetics_store/penalty_notification"
   require_relative "lib/discourse_cosmetics_store/gift_service"
   require_relative "lib/discourse_cosmetics_store/mission_progress"
   require_relative "lib/discourse_cosmetics_store/mission_claim_service"
@@ -151,9 +161,10 @@ after_initialize do
     DiscourseCosmeticsStore::AdminController.prepend(DiscourseCosmeticsStore::AdminAuditHooks)
   end
 
-  unless DiscourseCosmeticsStore.install_notification_type!
+  unless DiscourseCosmeticsStore.install_notification_types!
     Rails.logger.error(
-      "[#{DiscourseCosmeticsStore::PLUGIN_NAME}] gift notifications are disabled because the notification type could not be registered.",
+      "[#{DiscourseCosmeticsStore::PLUGIN_NAME}] store notifications are disabled " \
+        "because a notification type could not be registered.",
     )
   end
 
