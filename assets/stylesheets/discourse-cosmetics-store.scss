@@ -1156,6 +1156,10 @@
   }
 
   a,
+  a:visited,
+  a:hover,
+  a:focus-visible,
+  a:active,
   button {
     padding: 10px 16px;
     border: 0;
@@ -1237,8 +1241,10 @@
     transform 0.16s ease,
     box-shadow 0.16s ease;
 
+  &:visited,
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &:active {
     box-shadow: 0 12px 30px rgb(218 10 70 / 32%);
     color: #fff;
     transform: translateY(-1px);

@@ -504,6 +504,13 @@
 .cstore-buy {
   background: var(--tertiary);
   color: var(--secondary);
+
+  &:visited,
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: var(--secondary);
+  }
 }
 
 .cstore-gift-toggle {

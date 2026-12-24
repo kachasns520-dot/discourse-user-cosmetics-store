@@ -237,22 +237,16 @@
     clear: both;
   }
 
-  // The screenshot showed the top-up surface but not its label. Give this CTA
-  // an explicit readable foreground instead of inheriting the theme link color.
   .cstore-orb-balance__topup {
     display: inline-flex;
     min-height: 40px;
     align-items: center;
     justify-content: center;
-    color: var(--secondary) !important;
-    text-decoration: none !important;
-    opacity: 1;
-    visibility: visible;
+    text-decoration: none;
   }
 
   .cstore-orb-balance__topup:hover,
   .cstore-orb-balance__topup:focus-visible {
-    color: var(--secondary) !important;
     outline: 2px solid color-mix(in srgb, var(--tertiary) 55%, transparent);
     outline-offset: 2px;
   }
