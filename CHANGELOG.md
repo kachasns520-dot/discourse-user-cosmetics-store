@@ -2,7 +2,13 @@
 
 All notable changes to `discourse-user-cosmetics-store` are documented here.
 
-Release notes for 2.1.2.
+Release notes for 2.1.3.
+
+## [2.1.3] - 2026-12-26
+
+### Fixed
+
+- Increased admin settings/table font sizes and contrast so task names, descriptions, status badges and headings are readable; fixed nested admin table cell styling and mission icon layout.
 
 ## [2.1.2] - 2026-12-26
 
