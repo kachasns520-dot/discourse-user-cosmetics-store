@@ -52,6 +52,10 @@ module ::DiscourseCosmeticsStore
         SiteSetting.public_send("discourse_cosmetics_store_#{name}").to_s.strip
       end
 
+      def self.checkout_language
+        SiteSetting.default_locale.to_s.downcase.start_with?("tr") ? "tr" : "en"
+      end
+
       def setting(name)
         self.class.setting(name)
       end
@@ -294,7 +298,7 @@ module ::DiscourseCosmeticsStore
           merchant_fail_url: "#{site_url}/store?payment=failed",
           timeout_limit: "30",
           debug_on: "0",
-          lang: "tr",
+          lang: self.class.checkout_language,
         }
         source = %i[merchant_id user_ip merchant_oid email payment_amount user_basket no_installment max_installment currency test_mode].map { |key| fields[key] }.join
         fields[:paytr_token] = Base64.strict_encode64(
@@ -345,7 +349,7 @@ module ::DiscourseCosmeticsStore
           zipCode: billing[:zip_code].to_s.strip[0, 20],
         }
         payload = {
-          locale: "tr",
+          locale: self.class.checkout_language,
           conversationId: payment.token,
           price: amount_decimal,
           paidPrice: amount_decimal,
@@ -394,7 +398,7 @@ module ::DiscourseCosmeticsStore
       def self.retrieve(token, conversation_id)
         signed_post(
           RETRIEVE_PATH,
-          { locale: "tr", conversationId: conversation_id, token: token },
+          { locale: checkout_language, conversationId: conversation_id, token: token },
         )
       end
 
@@ -557,8 +561,8 @@ module ::DiscourseCosmeticsStore
             usrAddress: billing[:address].to_s.strip[0, 400],
             usrPhone: billing[:phone].to_s.strip[0, 30],
             usrEmail: user_email,
-            pageLang: "TR",
-            mailLang: "TR",
+            pageLang: self.class.checkout_language.upcase,
+            mailLang: self.class.checkout_language.upcase,
             installment: "0",
           },
         )

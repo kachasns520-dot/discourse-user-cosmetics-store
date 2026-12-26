@@ -74,6 +74,9 @@ zh_CN:
           search_placeholder: "搜索商店"
         featured:
           hero_eyebrow: "本站精选合集"
+          hero_title: "用 Orbs 完成你的装扮"
+          hero_subtitle: "完成任务、赚取 Orbs，解锁社区装扮。"
+          editor_title: "编辑推荐"
           explore_collections: "看看合集 →"
           preparing_title: "商店正在准备中"
           preparing_description: "在后台添加第一个商品后，它就会出现在这里。"

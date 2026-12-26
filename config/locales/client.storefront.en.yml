@@ -74,6 +74,9 @@ en:
           search_placeholder: "Search the store"
         featured:
           hero_eyebrow: "KPANN COLLECTION"
+          hero_title: "Complete your look with Orbs"
+          hero_subtitle: "Complete missions, earn Orbs, and unlock community cosmetics."
+          editor_title: "Editor's Picks"
           explore_collections: "Explore collections →"
           preparing_title: "The store is getting ready"
           preparing_description: "Your first product will appear here after you add it from the admin panel."

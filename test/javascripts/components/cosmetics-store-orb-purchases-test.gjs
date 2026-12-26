@@ -42,12 +42,12 @@ module("Component | CosmeticsStoreOrbPurchases", function (hooks) {
     await render(
       <template>
         <CosmeticsStoreOrbPurchases
-          @packages={{this.packages}}
-          @providers={{this.providers}}
-          @payments={{this.payments}}
-          @viewer={{this.viewer}}
-          @settings={{this.settings}}
           @inline={{true}}
+          @packages={{this.packages}}
+          @payments={{this.payments}}
+          @providers={{this.providers}}
+          @settings={{this.settings}}
+          @viewer={{this.viewer}}
         />
       </template>
     );

@@ -30,8 +30,8 @@ module("Component | cosmetics store preview i18n", function (hooks) {
     await render(
       <template>
         <CosmeticsStorePreview
-          @product={{this.product}}
           @previewUser={{this.previewUser}}
+          @product={{this.product}}
         />
       </template>
     );

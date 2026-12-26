@@ -28,6 +28,7 @@ const EMPTY_MISSION = {
 
 export default class CosmeticsStoreMissionForm extends Component {
   @service router;
+  @service siteSettings;
 
   @tracked saving = false;
 
@@ -49,8 +50,19 @@ export default class CosmeticsStoreMissionForm extends Component {
       : "discourse_cosmetics_store.admin.mission.add";
   }
 
+  get supportsSelectOptions() {
+    return this.siteSettings?.enable_new_select_controls !== undefined;
+  }
+
   get missionMetrics() {
     return this.args.catalog?.mission_metrics ?? [];
+  }
+
+  get missionMetricOptions() {
+    return this.missionMetrics.map((metric) => ({
+      id: metric.value,
+      name: metric.label,
+    }));
   }
 
   @action
@@ -130,11 +142,15 @@ export default class CosmeticsStoreMissionForm extends Component {
                 @validation="required"
                 as |field|
               >
-                <field.Control @includeNone={{false}} as |select|>
-                  {{#each this.missionMetrics as |metric|}}
-                    <select.Option @value={{metric.value}}>{{metric.label}}</select.Option>
-                  {{/each}}
-                </field.Control>
+                {{#if this.supportsSelectOptions}}
+                  <field.Control @includeNone={{false}} @options={{this.missionMetricOptions}} />
+                {{else}}
+                  <field.Control @includeNone={{false}} as |select|>
+                    {{#each this.missionMetricOptions as |option|}}
+                      <select.Option @value={{option.id}}>{{option.name}}</select.Option>
+                    {{/each}}
+                  </field.Control>
+                {{/if}}
               </form.Field>
 
               <form.Field

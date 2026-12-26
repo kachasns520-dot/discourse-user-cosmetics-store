@@ -1,5 +1,43 @@
 en:
   js:
+    site_settings:
+      humanized_names:
+        discourse_cosmetics_store_enabled: Discourse cosmetics store enabled
+        discourse_cosmetics_store_currency_name: Discourse cosmetics store currency name
+        discourse_cosmetics_store_currency_symbol: Discourse cosmetics store currency symbol
+        discourse_cosmetics_store_starting_balance: Discourse cosmetics store starting balance
+        discourse_cosmetics_store_max_balance: Discourse cosmetics store max balance
+        discourse_cosmetics_store_products_limit: Discourse cosmetics store products limit
+        discourse_cosmetics_store_missions_enabled: Discourse cosmetics store missions enabled
+        discourse_cosmetics_store_favorites_enabled: Discourse cosmetics store favorites enabled
+        discourse_cosmetics_store_hover_preview_enabled: Discourse cosmetics store hover preview enabled
+        discourse_cosmetics_store_editor_title: Discourse cosmetics store editor title
+        discourse_cosmetics_store_hero_title: Discourse cosmetics store hero title
+        discourse_cosmetics_store_hero_subtitle: Discourse cosmetics store hero subtitle
+        discourse_cosmetics_store_payments_enabled: Discourse cosmetics store payments enabled
+        discourse_cosmetics_store_stripe_enabled: Discourse cosmetics store stripe enabled
+        discourse_cosmetics_store_stripe_secret_key: Discourse cosmetics store stripe secret key
+        discourse_cosmetics_store_stripe_webhook_secret: Discourse cosmetics store stripe webhook secret
+        discourse_cosmetics_store_paypal_enabled: Discourse cosmetics store paypal enabled
+        discourse_cosmetics_store_paypal_sandbox: Discourse cosmetics store paypal sandbox
+        discourse_cosmetics_store_paypal_client_id: Discourse cosmetics store paypal client ID
+        discourse_cosmetics_store_paypal_client_secret: Discourse cosmetics store paypal client secret
+        discourse_cosmetics_store_paypal_webhook_id: Discourse cosmetics store paypal webhook ID
+        discourse_cosmetics_store_paytr_enabled: Discourse cosmetics store paytr enabled
+        discourse_cosmetics_store_paytr_test_mode: Discourse cosmetics store paytr test mode
+        discourse_cosmetics_store_paytr_merchant_id: Discourse cosmetics store paytr merchant ID
+        discourse_cosmetics_store_paytr_merchant_key: Discourse cosmetics store paytr merchant key
+        discourse_cosmetics_store_paytr_merchant_salt: Discourse cosmetics store paytr merchant salt
+        discourse_cosmetics_store_iyzico_enabled: Discourse cosmetics store iyzico enabled
+        discourse_cosmetics_store_iyzico_sandbox: Discourse cosmetics store iyzico sandbox
+        discourse_cosmetics_store_iyzico_api_key: Discourse cosmetics store iyzico API key
+        discourse_cosmetics_store_iyzico_secret_key: Discourse cosmetics store iyzico secret key
+        discourse_cosmetics_store_shopier_enabled: Discourse cosmetics store shopier enabled
+        discourse_cosmetics_store_shopier_webhook_token: Discourse cosmetics store shopier webhook token
+        discourse_cosmetics_store_shopier_osb_username: Discourse cosmetics store shopier osb username
+        discourse_cosmetics_store_shopier_osb_password: Discourse cosmetics store shopier osb password
+        discourse_cosmetics_store_shipy_enabled: Discourse cosmetics store shipy enabled
+        discourse_cosmetics_store_shipy_api_key: Discourse cosmetics store shipy API key
     discourse_workflows:
       nodes:
         "action:cosmetics_store_adjust_orbs": "Adjust user Orbs"

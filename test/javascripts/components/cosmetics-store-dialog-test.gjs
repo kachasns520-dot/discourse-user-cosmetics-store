@@ -53,16 +53,16 @@ module("Component | cosmetics store dialog", function (hooks) {
     await render(
       <template>
         <CosmeticsStoreDialog
-          @product={{this.product}}
-          @viewer={{this.viewer}}
-          @settings={{this.settings}}
           @balance={{3744}}
           @busy={{false}}
           @giftBusy={{false}}
           @inline={{true}}
-          @onPurchase={{this.purchase}}
-          @onGift={{this.gift}}
           @onClose={{this.close}}
+          @onGift={{this.gift}}
+          @onPurchase={{this.purchase}}
+          @product={{this.product}}
+          @settings={{this.settings}}
+          @viewer={{this.viewer}}
         />
       </template>
     );
@@ -100,16 +100,16 @@ module("Component | cosmetics store dialog", function (hooks) {
     await render(
       <template>
         <CosmeticsStoreDialog
-          @product={{this.product}}
-          @viewer={{this.viewer}}
-          @settings={{this.settings}}
           @balance={{3744}}
           @busy={{false}}
           @giftBusy={{false}}
           @inline={{true}}
-          @onPurchase={{this.purchase}}
-          @onGift={{this.gift}}
           @onClose={{this.close}}
+          @onGift={{this.gift}}
+          @onPurchase={{this.purchase}}
+          @product={{this.product}}
+          @settings={{this.settings}}
+          @viewer={{this.viewer}}
         />
       </template>
     );

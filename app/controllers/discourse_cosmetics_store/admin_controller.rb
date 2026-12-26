@@ -7,6 +7,7 @@ module ::DiscourseCosmeticsStore
     requires_plugin DiscourseCosmeticsStore::PLUGIN_NAME
 
     before_action :ensure_current_user_is_admin
+    before_action :ensure_store_ready
 
     def index
       products =
@@ -18,12 +19,15 @@ module ::DiscourseCosmeticsStore
           .ordered
           .includes(:image_upload, effect_layers: :image_upload)
 
+      mission_claim_counts = MissionClaim.group(:mission_id).count
+      package_payment_counts = Payment.group(:orb_package_id).count
+
       render json: {
                health: HealthCheck.call,
                products: products.map { |product| serialize_product(product) },
                cosmetic_items: cosmetic_items.map { |item| serialize_cosmetic_item(item) },
-               missions: Mission.ordered.map { |mission| serialize_mission(mission) },
-               orb_packages: OrbPackage.ordered.map { |package| serialize_orb_package(package) },
+               missions: Mission.ordered.map { |mission| serialize_mission(mission, claim_count: mission_claim_counts[mission.id].to_i) },
+               orb_packages: OrbPackage.ordered.map { |package| serialize_orb_package(package, payment_count: package_payment_counts[package.id].to_i) },
                payment_providers: PaymentProviders.configuration_status,
                payments:
                  Payment
@@ -175,6 +179,12 @@ module ::DiscourseCosmeticsStore
       raise Discourse::InvalidAccess unless current_user&.admin?
     end
 
+    def ensure_store_ready
+      return if DiscourseCosmeticsStore.base_plugin_ready?
+
+      render_error(I18n.t("discourse_cosmetics_store.errors.store_unavailable"), :service_unavailable)
+    end
+
     def save_product(product)
       cosmetic_item_ids =
         Array(params.dig(:product, :cosmetic_item_ids)).map(&:to_i).reject(&:zero?).uniq
@@ -324,7 +334,7 @@ module ::DiscourseCosmeticsStore
         available_from: product.available_from&.strftime("%Y-%m-%dT%H:%M"),
         available_until: product.available_until&.strftime("%Y-%m-%dT%H:%M"),
         cosmetic_item_ids: product.product_items.map(&:cosmetic_item_id),
-        item_names: product.cosmetic_items.map(&:name),
+        item_names: product.product_items.map { |row| row.cosmetic_item&.name }.compact,
       }
     end
 
@@ -343,7 +353,7 @@ module ::DiscourseCosmeticsStore
       }
     end
 
-    def serialize_mission(mission)
+    def serialize_mission(mission, claim_count: nil)
       {
         id: mission.id,
         key: mission.key,
@@ -357,11 +367,11 @@ module ::DiscourseCosmeticsStore
         enabled: mission.enabled,
         available_from: mission.available_from&.strftime("%Y-%m-%dT%H:%M"),
         available_until: mission.available_until&.strftime("%Y-%m-%dT%H:%M"),
-        claim_count: mission.claims.count,
+        claim_count: claim_count.nil? ? mission.claims.count : claim_count,
       }
     end
 
-    def serialize_orb_package(package)
+    def serialize_orb_package(package, payment_count: nil)
       {
         id: package.id,
         name: package.name,
@@ -376,7 +386,7 @@ module ::DiscourseCosmeticsStore
         providers: Array(package.provider_config["providers"]),
         shopier_product_id: package.provider_config["shopier_product_id"],
         shopier_checkout_url: package.provider_config["shopier_checkout_url"],
-        payment_count: package.payments.count,
+        payment_count: payment_count.nil? ? package.payments.count : payment_count,
       }
     end
 

@@ -1,7 +1,5 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { fn } from "@ember/helper";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
@@ -64,6 +62,27 @@ export default class CosmeticsStore extends Component {
 
   get settings() {
     return this.args.model?.settings ?? {};
+  }
+
+  get heroTitle() {
+    return (
+      this.settings.hero_title ||
+      i18n("discourse_cosmetics_store.storefront.featured.hero_title")
+    );
+  }
+
+  get heroSubtitle() {
+    return (
+      this.settings.hero_subtitle ||
+      i18n("discourse_cosmetics_store.storefront.featured.hero_subtitle")
+    );
+  }
+
+  get editorTitle() {
+    return (
+      this.settings.editor_title ||
+      i18n("discourse_cosmetics_store.storefront.featured.editor_title")
+    );
   }
 
   get activeTab() {
@@ -639,8 +658,8 @@ export default class CosmeticsStore extends Component {
                 <p class="cstore-eyebrow">
                   {{i18n "discourse_cosmetics_store.storefront.featured.hero_eyebrow"}}
                 </p>
-                <h1>{{this.settings.hero_title}}</h1>
-                <p>{{this.settings.hero_subtitle}}</p>
+                <h1>{{this.heroTitle}}</h1>
+                <p>{{this.heroSubtitle}}</p>
                 <button type="button" {{on "click" (fn this.navigateTo "collections")}}>
                   {{i18n "discourse_cosmetics_store.storefront.featured.explore_collections"}}
                 </button>
@@ -663,7 +682,7 @@ export default class CosmeticsStore extends Component {
                   <p class="cstore-eyebrow">
                     {{i18n "discourse_cosmetics_store.storefront.featured.showcase_eyebrow"}}
                   </p>
-                  <h2>{{this.settings.editor_title}}</h2>
+                  <h2>{{this.editorTitle}}</h2>
                 </div>
                 <button type="button" {{on "click" (fn this.navigateTo "browse")}}>
                   {{i18n "discourse_cosmetics_store.storefront.featured.view_all"}}

@@ -2,7 +2,7 @@
 
 # name: discourse-user-cosmetics-store
 # about: Native Orbs storefront, missions, and wallet integration for discourse-user-cosmetics.
-# version: 2.1.1
+# version: 2.1.2
 # authors: dupless54
 # url: https://github.com/dupless54/discourse-user-cosmetics-store
 # required_version: 3.3.0
@@ -29,7 +29,7 @@ end
 
 module ::DiscourseCosmeticsStore
   PLUGIN_NAME = "discourse-user-cosmetics-store"
-  VERSION = "2.1.1"
+  VERSION = "2.1.2"
   GIFT_NOTIFICATION_NAME = :cosmetics_store_gift
   GIFT_NOTIFICATION_TYPE = 12_001
   PENALTY_NOTIFICATION_NAME = :cosmetics_store_penalty
@@ -60,6 +60,10 @@ module ::DiscourseCosmeticsStore
 
   def self.base_plugin_ready?
     return false unless defined?(::DiscourseUserCosmetics::Integration)
+    if SiteSetting.respond_to?(:discourse_user_cosmetics_enabled) &&
+         !SiteSetting.discourse_user_cosmetics_enabled
+      return false
+    end
 
     integration = ::DiscourseUserCosmetics::Integration
     return false unless integration.respond_to?(:contract_manifest)

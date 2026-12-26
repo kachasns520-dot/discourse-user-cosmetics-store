@@ -69,8 +69,8 @@ module("Component | Cosmetics Store reduced motion", function (hooks) {
     await render(
       <template>
         <CosmeticsStorePreview
-          @product={{this.product}}
           @previewUser={{this.previewUser}}
+          @product={{this.product}}
         />
       </template>
     );

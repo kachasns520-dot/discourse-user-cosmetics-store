@@ -59,4 +59,76 @@ RSpec.describe DiscourseCosmeticsStore::WalletService do
 
     expect { entry.update!(reason: "changed") }.to raise_error(ActiveRecord::ReadOnlyRecord)
   end
+
+  it "reduces lifetime_spent on a refund credit and keeps recalculation consistent" do
+    wallet = DiscourseCosmeticsStore::WalletService.fetch(user)
+    DiscourseCosmeticsStore::WalletService.debit!(
+      user: user,
+      amount: 25,
+      entry_type: "purchase",
+      idempotency_key: "spec:refund:buy:#{user.id}",
+    )
+    expect(wallet.reload.lifetime_spent).to eq(25)
+
+    DiscourseCosmeticsStore::WalletService.credit!(
+      user: user,
+      amount: 25,
+      entry_type: "refund",
+      idempotency_key: "spec:refund:credit:#{user.id}",
+    )
+    wallet.reload
+    expect(wallet.balance).to eq(100)
+    expect(wallet.lifetime_spent).to eq(0)
+
+    DiscourseCosmeticsStore::WalletService.recalculate_lifetime!(wallet)
+    expect(wallet.reload.lifetime_spent).to eq(0)
+  end
+
+  it "reduces lifetime_spent when a refund pays down debt" do
+    wallet = DiscourseCosmeticsStore::WalletService.fetch(user)
+    DiscourseCosmeticsStore::WalletService.penalize!(
+      user: user,
+      amount: 125,
+      idempotency_key: "spec:refund:debt:#{user.id}",
+      allow_debt: true,
+    )
+    wallet.reload
+    expect(wallet.balance).to eq(0)
+    expect(wallet.debt).to eq(25)
+    expect(wallet.lifetime_spent).to eq(125)
+
+    DiscourseCosmeticsStore::WalletService.credit!(
+      user: user,
+      amount: 25,
+      entry_type: "refund",
+      idempotency_key: "spec:refund:debt-refund:#{user.id}",
+    )
+    wallet.reload
+    expect(wallet.balance).to eq(0)
+    expect(wallet.debt).to eq(0)
+    expect(wallet.lifetime_spent).to eq(100)
+
+    DiscourseCosmeticsStore::WalletService.recalculate_lifetime!(wallet)
+    expect(wallet.reload.lifetime_spent).to eq(100)
+  end
+
+  it "rejects reusing an idempotency key for another user" do
+    other_user = Fabricate(:user)
+    key = "spec:cross-user:#{user.id}"
+    DiscourseCosmeticsStore::WalletService.credit!(
+      user: user,
+      amount: 10,
+      entry_type: "mission_reward",
+      idempotency_key: key,
+    )
+
+    expect do
+      DiscourseCosmeticsStore::WalletService.credit!(
+        user: other_user,
+        amount: 10,
+        entry_type: "mission_reward",
+        idempotency_key: key,
+      )
+    end.to raise_error(DiscourseCosmeticsStore::WalletService::IdempotencyConflict)
+  end
 end

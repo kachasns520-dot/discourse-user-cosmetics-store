@@ -145,18 +145,39 @@ module ::DiscourseCosmeticsStore
       private
 
       def process(user_id, config, item_index)
+        unless SiteSetting.discourse_cosmetics_store_enabled
+          raise_node_error!(
+            I18n.t("discourse_cosmetics_store.errors.store_unavailable"),
+            item_index:,
+          )
+        end
+
         user = ::User.find_by(id: user_id)
-        raise_node_error!("User #{user_id} does not exist", item_index:) if user.nil?
+        if user.nil?
+          raise_node_error!(
+            I18n.t("discourse_cosmetics_store.errors.workflow_user_missing", user_id: user_id),
+            item_index:,
+          )
+        end
 
         operation = config["operation"].to_s
         if OPERATIONS.exclude?(operation)
-          raise_node_error!("Operation must be one of #{OPERATIONS.join(", ")}", item_index:)
+          raise_node_error!(
+            I18n.t(
+              "discourse_cosmetics_store.errors.workflow_invalid_operation",
+              operations: OPERATIONS.join(", "),
+            ),
+            item_index:,
+          )
         end
 
         amount = positive_integer(config["amount"])
         if amount.nil?
           raise_node_error!(
-            "Amount must be a positive whole number, got #{config["amount"].inspect}",
+            I18n.t(
+              "discourse_cosmetics_store.errors.workflow_invalid_amount",
+              value: config["amount"].inspect,
+            ),
             item_index:,
           )
         end
@@ -164,18 +185,27 @@ module ::DiscourseCosmeticsStore
         policy = config["insufficient_balance_policy"].to_s.presence || "clamp_to_zero"
         if INSUFFICIENT_BALANCE_POLICIES.exclude?(policy)
           raise_node_error!(
-            "Insufficient balance policy must be one of #{INSUFFICIENT_BALANCE_POLICIES.join(", ")}",
+            I18n.t(
+              "discourse_cosmetics_store.errors.workflow_invalid_policy",
+              policies: INSUFFICIENT_BALANCE_POLICIES.join(", "),
+            ),
             item_index:,
           )
         end
 
         idempotency_key = config["idempotency_key"].to_s.strip
         if idempotency_key.blank?
-          raise_node_error!("Idempotency key is required", item_index:)
+          raise_node_error!(
+            I18n.t("discourse_cosmetics_store.errors.workflow_idempotency_required"),
+            item_index:,
+          )
         end
         if idempotency_key.length > MAX_IDEMPOTENCY_KEY_LENGTH
           raise_node_error!(
-            "Idempotency key must be at most #{MAX_IDEMPOTENCY_KEY_LENGTH} characters",
+            I18n.t(
+              "discourse_cosmetics_store.errors.workflow_idempotency_too_long",
+              max: MAX_IDEMPOTENCY_KEY_LENGTH,
+            ),
             item_index:,
           )
         end
@@ -186,69 +216,63 @@ module ::DiscourseCosmeticsStore
           reference_id = Integer(raw_reference_id, exception: false)
           if reference_id.nil?
             raise_node_error!(
-              "Reference id must be a whole number, got #{config["reference_id"].inspect}",
+              I18n.t(
+                "discourse_cosmetics_store.errors.workflow_invalid_reference_id",
+                value: config["reference_id"].inspect,
+              ),
               item_index:,
             )
           end
         end
 
-        existing_entry = ::DiscourseCosmeticsStore::LedgerEntry.find_by(
-          idempotency_key: idempotency_key,
-        )
-        if existing_entry && existing_entry.user_id != user.id
-          raise_node_error!(
-            "Idempotency key is already used by another user's ledger entry",
-            item_index:,
-          )
-        end
-
-        wallet_before = ::DiscourseCosmeticsStore::WalletService.fetch(user)
-        balance_before = wallet_before.balance.to_i
-        debt_before = wallet_before.debt.to_i
-
         begin
-          if operation == "credit"
-            ::DiscourseCosmeticsStore::WalletService.credit!(
-              user: user,
-              amount: amount,
-              entry_type: "workflow_credit",
-              idempotency_key: idempotency_key,
-              reason: config["reason"].to_s.presence,
-              reference_type: config["reference_type"].to_s.presence || "workflow_adjustment",
-              reference_id: reference_id,
-            )
-          else
-            ::DiscourseCosmeticsStore::WalletService.penalize!(
-              user: user,
-              amount: amount,
-              idempotency_key: idempotency_key,
-              reason: config["reason"].to_s.presence,
-              allow_debt: policy == "allow_debt",
-              reference_type: config["reference_type"].to_s.presence,
-              reference_id: reference_id,
-            )
-          end
+          result =
+            if operation == "credit"
+              ::DiscourseCosmeticsStore::WalletService.credit_with_result!(
+                user: user,
+                amount: amount,
+                entry_type: "workflow_credit",
+                idempotency_key: idempotency_key,
+                reason: config["reason"].to_s.presence,
+                reference_type: config["reference_type"].to_s.presence || "workflow_adjustment",
+                reference_id: reference_id,
+              )
+            else
+              ::DiscourseCosmeticsStore::WalletService.penalize_with_result!(
+                user: user,
+                amount: amount,
+                idempotency_key: idempotency_key,
+                reason: config["reason"].to_s.presence,
+                allow_debt: policy == "allow_debt",
+                reference_type: config["reference_type"].to_s.presence,
+                reference_id: reference_id,
+              )
+            end
         rescue ArgumentError,
                ActiveRecord::RecordInvalid,
                ActiveRecord::RecordNotUnique,
+               ::DiscourseCosmeticsStore::WalletService::IdempotencyConflict,
                ::DiscourseCosmeticsStore::WalletService::InsufficientBalance => e
           raise_node_error!(e.message, item_index:)
         end
 
-        entry =
-          ::DiscourseCosmeticsStore::LedgerEntry.find_by(idempotency_key: idempotency_key)
+        entry = result[:entry]
         if entry.nil?
-          raise_node_error!("Orbs ledger entry #{idempotency_key} was not written", item_index:)
+          raise_node_error!(
+            I18n.t("discourse_cosmetics_store.errors.workflow_entry_missing", key: idempotency_key),
+            item_index:,
+          )
         end
 
-        wallet_after = ::DiscourseCosmeticsStore::Wallet.find_by(user_id: user.id)
-        balance_after = wallet_after.balance.to_i
-        debt_after = wallet_after.debt.to_i
+        balance_before = result[:balance_before].to_i
+        debt_before = result[:debt_before].to_i
+        balance_after = result[:balance_after].to_i
+        debt_after = result[:debt_after].to_i
         net_change = (balance_after - balance_before) + (debt_before - debt_after)
         actual_amount = operation == "debit" ? -net_change : net_change
 
         status =
-          if existing_entry
+          if !result[:created]
             "skipped_duplicate"
           elsif operation == "debit" && policy == "clamp_to_zero" && actual_amount.zero?
             "skipped_zero_balance"
@@ -283,7 +307,10 @@ module ::DiscourseCosmeticsStore
         value = config["user_id"].to_s.strip
         id = Integer(value, exception: false)
         if id.nil? || id.negative?
-          raise_node_error!("User id must be a whole number, got #{value.inspect}", item_index:)
+          raise_node_error!(
+            I18n.t("discourse_cosmetics_store.errors.workflow_invalid_user_id", value: value.inspect),
+            item_index:,
+          )
         end
 
         id

@@ -1,7 +1,5 @@
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
-import { fn } from "@ember/helper";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import AdminConfigAreaCard from "discourse/admin/components/admin-config-area-card";
@@ -29,6 +27,7 @@ const EMPTY_PACKAGE = {
 
 export default class CosmeticsStoreOrbPackageForm extends Component {
   @service router;
+  @service siteSettings;
 
   @tracked saving = false;
   @tracked validationError = null;
@@ -38,6 +37,17 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
     : (this.args.catalog?.payment_providers ?? [])
         .filter((provider) => provider.enabled)
         .map((provider) => provider.id);
+
+  get supportsSelectOptions() {
+    return this.siteSettings?.enable_new_select_controls !== undefined;
+  }
+
+  get currencyOptions() {
+    return ["TRY", "USD", "EUR", "GBP"].map((currency) => ({
+      id: currency,
+      name: currency,
+    }));
+  }
 
   @cached
   get formData() {
@@ -180,12 +190,15 @@ export default class CosmeticsStoreOrbPackageForm extends Component {
                 @validation="required"
                 as |field|
               >
-                <field.Control as |select|>
-                  <select.Option @value="TRY">TRY</select.Option>
-                  <select.Option @value="USD">USD</select.Option>
-                  <select.Option @value="EUR">EUR</select.Option>
-                  <select.Option @value="GBP">GBP</select.Option>
-                </field.Control>
+                {{#if this.supportsSelectOptions}}
+                  <field.Control @options={{this.currencyOptions}} />
+                {{else}}
+                  <field.Control as |select|>
+                    {{#each this.currencyOptions as |option|}}
+                      <select.Option @value={{option.id}}>{{option.name}}</select.Option>
+                    {{/each}}
+                  </field.Control>
+                {{/if}}
               </form.Field>
 
               <form.Field

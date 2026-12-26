@@ -134,9 +134,9 @@ module("Component | CosmeticsStorePreviewStudio", function (hooks) {
       stage.style.getPropertyValue("--cstore-preview-card-left"),
     );
 
-    assert.ok(cardWidth < 100, "horizontal overflow reserves stage width");
-    assert.ok(cardTop > 0, "top overflow reserves stage height");
-    assert.ok(cardLeft > 0, "horizontal overflow offsets the card inside the stage");
+    assert.true(cardWidth < 100, "horizontal overflow reserves stage width");
+    assert.true(cardTop > 0, "top overflow reserves stage height");
+    assert.true(cardLeft > 0, "horizontal overflow offsets the card inside the stage");
     assert
       .dom(".cstore-preview-studio__effect-stage .cstore-preview-studio-card")
       .exists("the user card stays inside the reserved effect stage");

@@ -51,19 +51,21 @@ module ::DiscourseCosmeticsStore
         raise Error, "Payment provider target does not meet the security policy"
       end
 
-      klass = { get: Net::HTTP::Get, post: Net::HTTP::Post }.fetch(method.to_sym)
+      klass = { get: FinalDestination::HTTP::Get, post: FinalDestination::HTTP::Post }.fetch(method.to_sym)
       request = klass.new(uri.request_uri)
       headers.each { |key, value| request[key] = value.to_s }
       request["User-Agent"] = "#{DiscourseCosmeticsStore::PLUGIN_NAME}/#{DiscourseCosmeticsStore::VERSION}"
       request.body = body if body
 
-      http = Net::HTTP.new(uri.host, uri.port)
+      http = FinalDestination::HTTP.new(uri.host, uri.port)
       http.use_ssl = true
       http.verify_mode = OpenSSL::SSL::VERIFY_PEER
       http.open_timeout = 5
       http.read_timeout = 10
       http.write_timeout = 5 if http.respond_to?(:write_timeout=)
       response = http.request(request)
+      raise Error, "Payment provider response is too large" if response["content-length"].to_i > MAX_RESPONSE_BYTES
+
       response_body = response.body.to_s
       raise Error, "Payment provider response is too large" if response_body.bytesize > MAX_RESPONSE_BYTES
       unless response.is_a?(Net::HTTPSuccess)

@@ -39,15 +39,15 @@ plugins:
     client: true
 
   discourse_cosmetics_store_editor_title:
-    default: "Editor's Picks"
+    default: ""
     client: true
 
   discourse_cosmetics_store_hero_title:
-    default: "Complete your look with Orbs"
+    default: ""
     client: true
 
   discourse_cosmetics_store_hero_subtitle:
-    default: "Complete missions, earn Orbs, and unlock community cosmetics."
+    default: ""
     client: true
 
   discourse_cosmetics_store_payments_enabled:

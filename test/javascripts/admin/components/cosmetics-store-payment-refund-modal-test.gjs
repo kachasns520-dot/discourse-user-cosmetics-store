@@ -26,9 +26,9 @@ module("Component | CosmeticsStorePaymentRefundModal", function (hooks) {
     await render(
       <template>
         <CosmeticsStorePaymentRefundModal
-          @model={{this.model}}
           @closeModal={{this.closeModal}}
           @inline={{true}}
+          @model={{this.model}}
         />
       </template>
     );

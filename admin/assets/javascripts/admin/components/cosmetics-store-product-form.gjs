@@ -1,7 +1,5 @@
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
-import { fn } from "@ember/helper";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import AdminConfigAreaCard from "discourse/admin/components/admin-config-area-card";
@@ -40,12 +38,30 @@ const EMPTY_PRODUCT = {
 
 export default class CosmeticsStoreProductForm extends Component {
   @service router;
+  @service siteSettings;
 
   @tracked saving = false;
   @tracked
   cosmeticItemIds = [
     ...(this.args.product?.cosmetic_item_ids ?? []),
   ];
+
+  get supportsSelectOptions() {
+    return this.siteSettings?.enable_new_select_controls !== undefined;
+  }
+
+  get productTypeOptions() {
+    return [
+      {
+        id: "item",
+        name: i18n("discourse_cosmetics_store.admin.product.single"),
+      },
+      {
+        id: "bundle",
+        name: i18n("discourse_cosmetics_store.admin.product.bundle"),
+      },
+    ];
+  }
 
   @cached
   get formData() {
@@ -191,10 +207,15 @@ export default class CosmeticsStoreProductForm extends Component {
                 @validation="required"
                 as |field|
               >
-                <field.Control as |select|>
-                  <select.Option @value="item">{{i18n "discourse_cosmetics_store.admin.product.single"}}</select.Option>
-                  <select.Option @value="bundle">{{i18n "discourse_cosmetics_store.admin.product.bundle"}}</select.Option>
-                </field.Control>
+                {{#if this.supportsSelectOptions}}
+                  <field.Control @options={{this.productTypeOptions}} />
+                {{else}}
+                  <field.Control as |select|>
+                    {{#each this.productTypeOptions as |option|}}
+                      <select.Option @value={{option.id}}>{{option.name}}</select.Option>
+                    {{/each}}
+                  </field.Control>
+                {{/if}}
               </form.Field>
 
               <form.Field

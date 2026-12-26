@@ -2,7 +2,14 @@
 
 All notable changes to `discourse-user-cosmetics-store` are documented here.
 
-Release notes for 2.0.0.
+Release notes for 2.1.2.
+
+## [2.1.2] - 2026-12-26
+
+### Fixed
+
+- Wallet refunds use net lifetime semantics with idempotency conflict protection; Store degrades safely when Core is unavailable.
+- Workflows Orbs actions guard disabled Store and localize errors; removed Turkish locales and hardcoded theme colors.
 
 ## [2.1.1] - 2026-12-24
 

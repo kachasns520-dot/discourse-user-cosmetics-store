@@ -39,14 +39,14 @@ module("Component | cosmetics store product card", function (hooks) {
     await render(
       <template>
         <CosmeticsStoreProductCard
-          @product={{this.product}}
-          @previewUser={{this.previewUser}}
           @currencySymbol="◈"
           @favoritesEnabled={{true}}
           @hoverPreview={{false}}
-          @onOpen={{this.open}}
-          @onGift={{this.gift}}
           @onFavorite={{this.favorite}}
+          @onGift={{this.gift}}
+          @onOpen={{this.open}}
+          @previewUser={{this.previewUser}}
+          @product={{this.product}}
         />
       </template>
     );

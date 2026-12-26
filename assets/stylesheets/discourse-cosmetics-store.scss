@@ -1,15 +1,15 @@
 :root {
-  --cstore-bg: #1e1f22;
-  --cstore-panel: #2b2d31;
-  --cstore-panel-2: #313338;
-  --cstore-panel-3: #3f4147;
-  --cstore-line: rgb(255 255 255 / 8%);
-  --cstore-text: #f2f3f5;
-  --cstore-muted: #b5bac1;
-  --cstore-accent: #da0a46;
-  --cstore-accent-2: #7c5cff;
-  --cstore-green: #23a55a;
-  --cstore-gold: #f0b94b;
+  --cstore-bg: var(--secondary);
+  --cstore-panel: var(--primary-very-low);
+  --cstore-panel-2: var(--secondary);
+  --cstore-panel-3: var(--primary-low);
+  --cstore-line: var(--content-border-color, var(--primary-low));
+  --cstore-text: var(--primary);
+  --cstore-muted: var(--primary-medium);
+  --cstore-accent: var(--tertiary);
+  --cstore-accent-2: var(--tertiary);
+  --cstore-green: var(--success);
+  --cstore-gold: var(--highlight);
   --cstore-radius: 14px;
 }
 
@@ -406,7 +406,7 @@
     border-radius: 999px;
     background: rgb(35 165 90 / 92%);
     color: white;
-    content: "✓ Sende";
+    content: attr(data-owned-label);
     font-size: 10px;
     font-weight: 800;
   }
@@ -496,7 +496,7 @@
 .cstore-product__price {
   display: block;
   margin-top: 10px;
-  color: #fff;
+  color: var(--cstore-text);
   font-weight: 800;
 }
 
@@ -1232,7 +1232,7 @@
   border-radius: 9px;
   background: linear-gradient(135deg, var(--cstore-accent-2), var(--cstore-accent));
   box-shadow: 0 9px 24px rgb(218 10 70 / 22%);
-  color: #fff;
+  color: var(--secondary);
   font-size: 12px;
   font-weight: 900;
   text-align: center;
@@ -1246,12 +1246,12 @@
   &:focus-visible,
   &:active {
     box-shadow: 0 12px 30px rgb(218 10 70 / 32%);
-    color: #fff;
+    color: var(--secondary);
     transform: translateY(-1px);
   }
 
   &:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--secondary);
     outline-offset: 2px;
   }
 }
