@@ -2,7 +2,13 @@
 
 All notable changes to `discourse-user-cosmetics-store` are documented here.
 
-Release notes for 2.1.3.
+Release notes for 2.1.4.
+
+## [2.1.4] - 2026-12-27
+
+### Fixed
+
+- Preserved Discourse semantic text colors for `.btn-primary`, `.btn-danger`, `.btn-success`, `.ok`, and `.cancel` buttons inside the storefront instead of forcing `var(--primary)`; fixes dark button labels on colored buttons in light themes.
 
 ## [2.1.3] - 2026-12-26
 

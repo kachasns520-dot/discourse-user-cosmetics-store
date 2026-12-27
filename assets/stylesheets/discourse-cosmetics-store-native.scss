@@ -35,7 +35,7 @@
   background: transparent;
   color: var(--primary);
 
-  button,
+  button:not(.btn-primary, .btn-danger, .btn-success, .ok, .cancel),
   input,
   select,
   textarea {
